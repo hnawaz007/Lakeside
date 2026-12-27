@@ -1,0 +1,36 @@
+name: Desktop installers
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, script: dist:win }
+          - { os: macos-latest,   script: dist:mac }     # Apple Silicon DMG
+          - { os: macos-13,       script: dist:mac }     # Intel DMG
+          - { os: ubuntu-latest,  script: dist:linux }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk
+      - run: pip install -r requirements.txt pyinstaller httpx sqlglot duckdb pyarrow
+      - run: npm install
+        working-directory: desktop
+      - run: npm run ${{ matrix.script }}
+        working-directory: desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lakeside-${{ matrix.os }}
+          path: |
+            dist-installer/*.exe
+            dist-installer/*.dmg
+            dist-installer/*.AppImage

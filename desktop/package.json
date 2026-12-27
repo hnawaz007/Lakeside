@@ -8,8 +8,11 @@
   "scripts": {
     "start": "electron .",
     "backend": "python -m PyInstaller --noconfirm --clean --distpath backend-dist --workpath backend-build lakeside.spec",
-    "dist": "npm run backend && electron-builder --win",
-    "pack": "npm run backend && electron-builder --win --dir"
+    "dist": "npm run backend && electron-builder",
+    "pack": "npm run backend && electron-builder --win --dir",
+    "dist:win": "npm run backend && electron-builder --win",
+    "dist:mac": "npm run backend && electron-builder --mac",
+    "dist:linux": "npm run backend && electron-builder --linux"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -18,10 +21,57 @@
   "build": {
     "appId": "com.lakeside.app",
     "productName": "Lakeside",
-    "directories": { "output": "../dist-installer", "buildResources": "build" },
-    "files": ["main.js", "package.json"],
-    "extraResources": [{ "from": "backend-dist/lakeside-server", "to": "server" }],
-    "win": { "signAndEditExecutable": false, "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.ico" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "perMachine": false, "createDesktopShortcut": true, "artifactName": "Lakeside-Setup-${version}.${ext}" }
+    "directories": {
+      "output": "../dist-installer",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend-dist/lakeside-server",
+        "to": "server"
+      }
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "artifactName": "Lakeside-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.developer-tools",
+      "icon": "build/icon.png",
+      "identity": null
+    },
+    "dmg": {
+      "artifactName": "Lakeside-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icon.png",
+      "category": "Development",
+      "artifactName": "Lakeside-${version}-${arch}.${ext}"
+    }
   }
 }

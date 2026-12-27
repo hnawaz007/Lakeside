@@ -7,6 +7,7 @@ const path = require('path');
 const fs = require('fs');
 
 let server = null, win = null, port = 0;
+const EXE = process.platform === 'win32' ? 'lakeside-server.exe' : 'lakeside-server';
 
 function freePort() {
   return new Promise((res, rej) => {
@@ -18,11 +19,11 @@ function freePort() {
 
 function serverPath() {
   // packaged: resources/server/lakeside-server.exe; from source (npm start): the PyInstaller output folder
-  const packaged = path.join(process.resourcesPath || '', 'server', 'lakeside-server.exe');
+  const packaged = path.join(process.resourcesPath || '', 'server', EXE);
   if (app.isPackaged) return { cmd: packaged, args: [], cwd: path.dirname(packaged) };
-  const built = path.join(__dirname, 'backend-dist', 'lakeside-server', 'lakeside-server.exe');
+  const built = path.join(__dirname, 'backend-dist', 'lakeside-server', EXE);
   if (fs.existsSync(built)) return { cmd: built, args: [], cwd: path.dirname(built) };
-  return { cmd: 'python', args: [path.join(__dirname, '..', 'app.py')], cwd: path.join(__dirname, '..') };
+  return { cmd: process.platform === 'win32' ? 'python' : 'python3', args: [path.join(__dirname, '..', 'app.py')], cwd: path.join(__dirname, '..') };
 }
 
 function waitReady(p, tries = 120) {
@@ -66,13 +67,16 @@ async function start() {
 
 function stopServer() {
   app.isQuitting = true;
-  if (server && !server.killed) { try { spawn('taskkill', ['/pid', String(server.pid), '/T', '/F'], { windowsHide: true }); } catch { server.kill(); } }
+  if (server && !server.killed) {
+    if (process.platform === 'win32') { try { spawn('taskkill', ['/pid', String(server.pid), '/T', '/F'], { windowsHide: true }); } catch { server.kill(); } }
+    else server.kill('SIGTERM');
+  }
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(() => start().catch(e => { dialog.showErrorBox('Lakeside could not start', String(e.message || e)); stopServer(); app.quit(); }));
-  app.on('window-all-closed', () => app.quit());
+  app.on('window-all-closed', () => app.quit());   // also on macOS: closing the window ends the app and its server
   app.on('before-quit', stopServer);
 }

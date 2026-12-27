@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
+permissions:
+  contents: write
 jobs:
   build:
     strategy:
@@ -34,3 +36,23 @@ jobs:
             dist-installer/*.exe
             dist-installer/*.dmg
             dist-installer/*.AppImage
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - run: ls -la installers
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Lakeside ${{ github.ref_name }}
+          generate_release_notes: true
+          body: |
+            Desktop installers for Lakeside (unsigned builds).
+            - **Windows:** `Lakeside-Setup-*.exe`. SmartScreen may warn: More info, then Run anyway.
+            - **macOS:** `Lakeside-*-arm64.dmg` (Apple Silicon) or `Lakeside-*-x64.dmg` (Intel). Right-click the app, Open, the first time.
+            - **Linux:** `Lakeside-*.AppImage`. Run `chmod +x` on it first; the file-open dialog needs `python3-tk`.
+          files: installers/*

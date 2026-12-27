@@ -11,7 +11,7 @@
 **One desktop app for your local data.** Query files with SQL, ask questions in
 plain English, model your data into Bronze, Silver and Gold layers, and build
 dashboards, all on your own machine. Works with a model running on your
-computer, so your data never has to leave it.
+computer, so your data never has to leave it. You can also download the source code and run the web app.
 
 <p align="center">
   <a href="https://github.com/hnawaz007/Lakeside/releases/latest"><b>Download Lakeside</b></a> for Windows, macOS and Linux

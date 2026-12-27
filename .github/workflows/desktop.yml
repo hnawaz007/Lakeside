@@ -11,7 +11,7 @@ jobs:
         include:
           - { os: windows-latest, script: dist:win }
           - { os: macos-latest,   script: dist:mac }     # Apple Silicon DMG
-          - { os: macos-13,       script: dist:mac }     # Intel DMG
+          - { os: macos-15-intel, script: dist:mac }     # Intel DMG
           - { os: ubuntu-latest,  script: dist:linux }
     runs-on: ${{ matrix.os }}
     steps:

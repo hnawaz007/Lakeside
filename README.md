@@ -22,7 +22,7 @@ Limits: no query cancellation, results are held in memory (last 20), only the fi
 
 ## Ask mode (local models)
 
-Type a question in the bar above the editor; the model writes a single read-only Polars SQL query, which is put in
+Type a question in the bar above the editor; the model writes a single read-only SQL query, which is put in
 the editor and run. If it fails, the error is sent back once so the model can repair it.
 Open **Settings** to choose the provider, base URL and model:
 

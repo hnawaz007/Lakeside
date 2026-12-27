@@ -1,0 +1,11 @@
+Lakeside
+Copyright 2026 hnawaz007
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+Lakeside bundles third-party open-source components (among them Electron,
+Polars, DuckDB, FastAPI, Chart.js and Python). Each remains licensed under its
+own terms.
+
+The Lakeside name and logo are not licensed under the Apache License; see
+TRADEMARKS.md.

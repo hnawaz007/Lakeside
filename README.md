@@ -126,4 +126,5 @@ release with them attached.
 
 ## License
 
-No license has been chosen yet.
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE). The Lakeside name and logo
+are not covered by that license; see [TRADEMARKS.md](TRADEMARKS.md).

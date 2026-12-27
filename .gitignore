@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+workspace/
+*.mp4
+desktop/node_modules/
+desktop/backend-build/
+desktop/backend-dist/
+dist-installer/

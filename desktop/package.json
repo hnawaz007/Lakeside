@@ -1,0 +1,27 @@
+{
+  "name": "lakeside",
+  "productName": "Lakeside",
+  "version": "1.0.0",
+  "description": "Lakeside: SQL, models, lineage, ERD and dashboards on your local data.",
+  "author": "Lakeside",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "backend": "python -m PyInstaller --noconfirm --clean --distpath backend-dist --workpath backend-build lakeside.spec",
+    "dist": "npm run backend && electron-builder --win",
+    "pack": "npm run backend && electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.lakeside.app",
+    "productName": "Lakeside",
+    "directories": { "output": "../dist-installer", "buildResources": "build" },
+    "files": ["main.js", "package.json"],
+    "extraResources": [{ "from": "backend-dist/lakeside-server", "to": "server" }],
+    "win": { "signAndEditExecutable": false, "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.ico" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "perMachine": false, "createDesktopShortcut": true, "artifactName": "Lakeside-Setup-${version}.${ext}" }
+  }
+}

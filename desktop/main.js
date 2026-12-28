@@ -1,5 +1,5 @@
 // Lakeside desktop shell: starts the bundled Python server on a free local port, shows it in a window, and stops it on quit.
-const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, dialog, ipcMain } = require('electron');
 const { spawn } = require('child_process');
 const net = require('net');
 const http = require('http');
@@ -37,6 +37,13 @@ function waitReady(p, tries = 120) {
   });
 }
 
+// native file dialog (replaces the Python/tkinter one, which is not reliable in the Linux package)
+ipcMain.handle('pick-file', async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Open a data file (it is used where it is, not copied)', properties: ['openFile'],
+    filters: [{ name: 'Data files', extensions: ['csv','tsv','txt','psv','parquet','pq','json','ndjson','jsonl','xlsx','xls'] }, { name: 'All files', extensions: ['*'] }] });
+  return r.canceled || !r.filePaths.length ? '' : r.filePaths[0];
+});
+
 async function start() {
   port = await freePort();
   const data = path.join(app.getPath('userData'), 'workspace');   // %APPDATA%\Lakeside\workspace: models, chats, dashboards, settings
@@ -54,7 +61,7 @@ async function start() {
   win = new BrowserWindow({
     width: 1500, height: 940, minWidth: 900, minHeight: 600, show: false, backgroundColor: '#12152b',
     icon: path.join(__dirname, 'build', 'icon.png'), title: 'Lakeside',
-    webPreferences: { contextIsolation: true, nodeIntegration: false },
+    webPreferences: { contextIsolation: true, nodeIntegration: false, preload: path.join(__dirname, 'preload.js') },
   });
   Menu.setApplicationMenu(null);
   win.once('ready-to-show', () => win.show());

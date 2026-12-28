@@ -599,6 +599,24 @@ const LAYER_KEYS = ['bronze', 'silver', 'gold'];
 const SCHEMAS = [['bronze', 'Bronze', '#c98a4b', 'Imported files land here. Drop a file above.'],
                  ['silver', 'Silver', '#9aa4b2', 'Transformed tables and views. Ask the AI to add or clean columns, then add the result as a model.'],
                  ['gold', 'Gold', '#e6b94c', 'Final, cleaned tables. Add a Gold model from Ask or the SQL editor, or promote a Silver table with ⬆.']];
+// Electron has no window.prompt(), so text questions use this small in-app dialog. Resolves to the text, or null if cancelled.
+function askText(message, value = '') {
+  return new Promise(res => {
+    const o = document.createElement('div');
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99999';
+    const b = document.createElement('div');
+    b.style.cssText = 'background:var(--panel,#1b1f3a);color:var(--text,#eee);border:1px solid var(--line,#444);border-radius:10px;padding:18px;width:min(460px,90vw);box-shadow:0 10px 40px rgba(0,0,0,.5)';
+    const m = document.createElement('div'); m.style.cssText = 'white-space:pre-wrap;margin-bottom:12px'; m.textContent = message;
+    const i = document.createElement('input'); i.value = value; i.style.cssText = 'width:100%;box-sizing:border-box;margin-bottom:12px';
+    const r = document.createElement('div'); r.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
+    const no = document.createElement('button'); no.textContent = 'Cancel'; const ok = document.createElement('button'); ok.textContent = 'OK';
+    const done = v => { o.remove(); res(v); };
+    no.onclick = () => done(null); ok.onclick = () => done(i.value);
+    i.onkeydown = e => { if (e.key === 'Enter') done(i.value); else if (e.key === 'Escape') done(null); };
+    o.onmousedown = e => { if (e.target === o) done(null); };
+    r.append(no, ok); b.append(m, i, r); o.append(b); document.body.appendChild(o); i.focus(); i.select();
+  });
+}
 // right-click menu on a table: the only way to remove one, so it cannot be done by a stray click
 function tableMenu(e, t) {
   document.querySelector('#tmenu')?.remove();
@@ -608,7 +626,7 @@ function tableMenu(e, t) {
     ['📊 Profile columns', () => el_prof(t)],
     ...layers.map(k => [`⇢ Move to ${k[0].toUpperCase() + k.slice(1)}`, async () => { await api(`/api/tables/${t.name}/schema`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({schema:k})}); toast(`${t.name} moved to ${k}`); loadTables(); }]),
     null, t.model ? ['🧩 Managed by a model (open Models)', () => setMode('models')] : ['🗑 Delete table…', async () => {
-      if (prompt(`Delete "${t.name}" from the app?\n${t.saved ? 'The saved Parquet file stays on disk.' : 'The source file is not deleted.'}\n\nType the table name to confirm:`) !== t.name) return;
+      if (await askText(`Delete "${t.name}" from the app?\n${t.saved ? 'The saved Parquet file stays on disk.' : 'The source file is not deleted.'}\n\nType the table name to confirm:`) !== t.name) return;
       await api('/api/tables/' + t.name, {method:'DELETE'}); toast(`${t.name} removed`); loadTables(); }, true]];
   for (const it of items) {
     if (!it) { m.appendChild(Object.assign(document.createElement('hr'))); continue; }
@@ -1015,14 +1033,24 @@ async function upload(files) {
 const drop = $('#drop');
 drop.onclick = () => $('#file').click();
 $('#file').onchange = e => { upload([...e.target.files]); e.target.value=''; };
-['dragenter','dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (e.dataTransfer.types.includes('Files')) drop.classList.add('over'); }));
+['dragenter','dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (e.dataTransfer.types.includes('Files')) { e.dataTransfer.dropEffect = 'copy'; drop.classList.add('over'); } }));   // dropEffect: Linux file managers refuse the drop without it
 ['dragleave','drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
-document.addEventListener('drop', e => upload([...e.dataTransfer.files]));
+document.addEventListener('drop', async e => {
+  const files = [...e.dataTransfer.files]; if (!files.length) return;
+  const paths = window.lakeside ? files.map(f => window.lakeside.pathOf(f)).filter(Boolean) : [];
+  if (paths.length === files.length) {            // desktop app: use the files where they are, like Browse (nothing is copied)
+    for (const p of paths) {
+      try { const r = await (await api('/api/open', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({path:p}) })).json(); status('Added: ' + r.created.join(', ')); }
+      catch (err) { status(err.message, true); }
+    }
+    loadTables();
+  } else upload(files);
+});
 $('#openpath').onclick = async () => {
   let p = $('#path').value.trim();
   if (!p) {                                   // nothing typed: show the file dialog
     status('Choose a file in the dialog…');
-    try { p = (await (await api('/api/pick', { method:'POST' })).json()).path; } catch (e) { status(e.message, true); return; }
+    try { p = window.lakeside ? await window.lakeside.pick() : (await (await api('/api/pick', { method:'POST' })).json()).path; } catch (e) { status(e.message, true); return; }
     if (!p) { status(''); return; }
   }
   try { const r = await (await api('/api/open', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({path:p}) })).json();
@@ -1033,7 +1061,7 @@ $('#openpath').onclick = async () => {
 $('#savetbl').onclick = async () => {
   const sql = $('#sql').value.trim().replace(/;\s*$/, ''); if (!sql) return;
   const m = sql.match(/\bfrom\s+(?:(?:bronze|silver|gold)\s*\.\s*)?"?([A-Za-z_]\w*)"?/i);
-  const name = prompt('Save this query as a Silver model.\nModel name:', editingModel ? editingModel.name : (m ? m[1].replace(/_(silver|gold|bronze)$/, '') : 'result') + '_silver');
+  const name = await askText('Save this query as a Silver model.\nModel name:', editingModel ? editingModel.name : (m ? m[1].replace(/_(silver|gold|bronze)$/, '') : 'result') + '_silver');
   if (!name) return;
   const layer = editingModel && editingModel.name === name ? editingModel.layer : 'silver';
   const r = await postModel(name.trim(), sql, layer, []);

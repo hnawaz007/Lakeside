@@ -83,7 +83,7 @@ reads has changed.
 
 - **Lineage** shows how tables and columns feed each other, with the SQL, tests
   and an export.
-- **ERD** draws your tables with guessed relationships you can edit. It has a
+- **ERD** draws relationships with matching columns, you can edit. It has a
   star layout, zoom, and DBML export.
 - **Executions** logs every model run with its status, rows, time and error.
 

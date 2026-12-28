@@ -112,7 +112,7 @@ are unsigned, so the first launch shows a warning:
 |---|---|---|
 | Windows | `Lakeside-Setup-*.exe` | SmartScreen: More info, then Run anyway |
 | macOS | `Lakeside-*-arm64.dmg` (Apple Silicon) or `-x64.dmg` (Intel) | Right-click the app, Open |
-| Linux | `Lakeside-*.AppImage` | `chmod +x` it first; the file-open dialog needs `python3-tk` |
+| Linux | `Lakeside-*.AppImage` | `chmod +x` it, install `libfuse2t64` (Ubuntu 24.04+; `libfuse2` on older), then run it. If Browse does not open, install `python3-tk` |
 
 The Windows build is tested. The macOS and Linux builds are produced by the
 same pipeline but have not been tested yet; please open an issue if one fails.

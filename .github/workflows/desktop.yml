@@ -29,6 +29,11 @@ jobs:
         working-directory: desktop
       - run: npm run ${{ matrix.script }}
         working-directory: desktop
+      - name: Check the file dialog (tkinter) is bundled
+        shell: bash
+        run: |
+          find desktop/backend-dist -iname '_tkinter*' | tee /dev/stderr | grep -q . \
+            || { echo "tkinter is missing from the packaged server, so Browse would fail"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: lakeside-${{ matrix.os }}
@@ -54,5 +59,11 @@ jobs:
             Desktop installers for Lakeside (unsigned builds).
             - **Windows:** `Lakeside-Setup-*.exe`. SmartScreen may warn: More info, then Run anyway.
             - **macOS:** `Lakeside-*-arm64.dmg` (Apple Silicon) or `Lakeside-*-x64.dmg` (Intel). Right-click the app, Open, the first time.
-            - **Linux:** `Lakeside-*.AppImage`. Run `chmod +x` on it first; the file-open dialog needs `python3-tk`.
+            - **Linux:** `Lakeside-*.AppImage`. In a terminal:
+              ```
+              chmod +x Lakeside-*.AppImage
+              sudo apt install libfuse2t64    # Ubuntu 24.04 and newer (libfuse2 on older releases)
+              ./Lakeside-*.AppImage
+              ```
+              If the Browse dialog does not open, also run `sudo apt install python3-tk`.
           files: installers/*

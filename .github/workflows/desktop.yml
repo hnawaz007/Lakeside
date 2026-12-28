@@ -32,8 +32,9 @@ jobs:
       - name: Check the file dialog (tkinter) is bundled
         shell: bash
         run: |
-          find desktop/backend-dist -iname '_tkinter*' | tee /dev/stderr | grep -q . \
-            || { echo "tkinter is missing from the packaged server, so Browse would fail"; exit 1; }
+          found=$(find desktop/backend-dist -iname '_tkinter*')
+          echo "$found"
+          [ -n "$found" ] || { echo "tkinter is missing from the packaged server, so Browse would fail"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: lakeside-${{ matrix.os }}

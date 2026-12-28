@@ -36,6 +36,10 @@ themes. Run the whole editor, or highlight one statement and run just that.
 Results come with row numbers, resizable columns, column profiles, charts and
 export. Choose DuckDB or the Polars SQL engine in Settings.
 
+<p align="center">
+  <img src="assets/features/sql.jpg" alt="Lakeside SQL editor with autocomplete and a result table" width="820">
+</p>
+
 ## Analyze with an AI assistant
 
 Ask a question in the Ask tab. The assistant writes read-only SQL, runs it,
@@ -49,6 +53,10 @@ Bring your own model: LM Studio, Ollama, a llama.cpp server, or any
 OpenAI-compatible endpoint. Only table schemas and a few sample rows are sent,
 and the app warns when the endpoint is not a local address.
 
+<p align="center">
+  <img src="assets/features/ask.jpg" alt="Lakeside Ask tab: a plain-English question, the generated SQL and the result" width="820">
+</p>
+
 ## Build dashboards
 
 Say "build me a dashboard" and the assistant designs four to six charts, runs
@@ -58,6 +66,10 @@ several dashboards, refresh them from live data, and export one as a single
 HTML file. There are ten chart types, including histogram, Pareto, box plot and
 heat map.
 
+<p align="center">
+  <img src="assets/features/dashboards.jpg" alt="Lakeside dashboard with an area chart and a donut chart and key insights" width="820">
+</p>
+
 ## Model your data
 
 Save a query as a model and it builds a Parquet table in the Silver or Gold
@@ -65,11 +77,19 @@ layer. Run one model, a layer, or everything in dependency order. Models have
 tests (`not_null`, `unique`), and a model is marked stale when something it
 reads has changed.
 
+<p align="center">
+  <img src="assets/features/layers.jpg" alt="Lakeside Models tab showing Silver and Gold models with their tests" width="820">
+</p>
+
 - **Lineage** shows how tables and columns feed each other, with the SQL, tests
   and an export.
 - **ERD** draws your tables with guessed relationships you can edit. It has a
   star layout, zoom, and DBML export.
 - **Executions** logs every model run with its status, rows, time and error.
+
+<p align="center">
+  <img src="assets/features/erd.jpg" alt="Lakeside lineage graph by layer with the star-layout ERD overlapping it" width="820">
+</p>
 
 ## Private by design
 
@@ -79,6 +99,10 @@ reads has changed.
   In the desktop app that is `%APPDATA%\Lakeside\workspace` on Windows, so
   updating or reinstalling does not touch it.
 - Queries from the assistant are read-only and cannot read other files.
+
+<p align="center">
+  <img src="assets/features/private.jpg" alt="Lakeside model settings pointing at a local LM Studio server" width="820">
+</p>
 
 **Download:** get the installers from the
 [latest release](https://github.com/hnawaz007/Lakeside/releases/latest). They

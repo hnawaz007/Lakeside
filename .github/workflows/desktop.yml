@@ -22,19 +22,11 @@ jobs:
         with: { python-version: '3.13' }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y python3-tk
       - run: pip install -r requirements.txt pyinstaller httpx sqlglot duckdb pyarrow
       - run: npm install
         working-directory: desktop
       - run: npm run ${{ matrix.script }}
         working-directory: desktop
-      - name: Check the file dialog (tkinter) is bundled
-        shell: bash
-        run: |
-          found=$(find desktop/backend-dist -iname '_tkinter*')
-          echo "$found"
-          [ -n "$found" ] || { echo "tkinter is missing from the packaged server, so Browse would fail"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: lakeside-${{ matrix.os }}

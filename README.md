@@ -15,6 +15,16 @@ computer, so your data never has to leave it. You can also download the source c
 
 <p align="center">
   <a href="https://github.com/hnawaz007/Lakeside/releases/latest"><b>Download Lakeside</b></a> for Windows, macOS and Linux
+  &nbsp;·&nbsp;
+  <a href="https://hnawaz007.github.io/lakeside.html"><b>Website</b></a>
+</p>
+
+<p align="center">
+  <a href="https://hnawaz007.github.io/lakeside.html#demo" title="Watch the 3-minute demo">
+    <img src="assets/demo-thumbnail.jpg" width="800" alt="Watch the Lakeside demo: ask a question, chart the answer and build a dashboard">
+  </a>
+  <br>
+  <sub>Watch the 3-minute demo on the <a href="https://hnawaz007.github.io/lakeside.html#demo">website</a>, or open the <a href="https://hnawaz007.github.io/videos/lakeside-demo.mp4">video file</a> directly.</sub>
 </p>
 
 ## Query your data

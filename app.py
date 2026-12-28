@@ -926,7 +926,8 @@ def pick_file():
     except Exception as e:
         raise HTTPException(500, f"Could not open the file dialog: {e}")
     if out.returncode != 0:
-        raise HTTPException(500, "Could not open the file dialog on this computer; type the path instead.")
+        why = (out.stderr or "").strip().splitlines()[-1:] or [""]
+        raise HTTPException(500, "Could not open the file dialog on this computer; type the path instead." + (f" ({why[0][:160]})" if why[0] else ""))
     return {"path": out.stdout.strip()}
 
 

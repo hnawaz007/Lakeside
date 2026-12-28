@@ -8,7 +8,8 @@ for pkg in ('polars', 'duckdb', 'fastexcel', 'sqlglot', 'uvicorn', 'multipart'):
         d, b, h = collect_all(pkg); datas += d; binaries += b; hidden += h
     except Exception as e:
         print('skip', pkg, e)
-hidden += collect_submodules('uvicorn') + ['charts', 'dash', 'eda', 'engine', 'erd', 'execlog', 'lineage', 'llm', 'models', 'verify', 'httpx']
+hidden += collect_submodules('uvicorn') + ['charts', 'dash', 'eda', 'engine', 'erd', 'execlog', 'lineage', 'llm', 'models', 'verify', 'httpx',
+           'tkinter', 'tkinter.filedialog']   # the file dialog loads tkinter through exec(), so PyInstaller cannot see it
 datas += [(os.path.join(root, 'static'), 'static')]
 a = Analysis([os.path.join(root, 'app.py')], pathex=[root], datas=datas, binaries=binaries, hiddenimports=hidden,
              excludes=['botocore', 'boto3', 's3transfer', 'PIL', 'matplotlib', 'IPython', 'jupyter', 'notebook', 'pytest', 'scipy'])

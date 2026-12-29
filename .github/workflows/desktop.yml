@@ -48,14 +48,5 @@ jobs:
         with:
           name: Lakeside ${{ github.ref_name }}
           generate_release_notes: true
-          body: |
-            Desktop installers for Lakeside (unsigned builds).
-            - **Windows:** `Lakeside-Setup-*.exe`. SmartScreen may warn: More info, then Run anyway.
-            - **macOS:** `Lakeside-*-arm64.dmg` (Apple Silicon) or `Lakeside-*-x64.dmg` (Intel). Right-click the app, Open, the first time.
-            - **Linux:** `Lakeside-*.AppImage`. In a terminal:
-              ```
-              chmod +x Lakeside-*.AppImage
-              sudo apt install libfuse2t64    # Ubuntu 24.04 and newer (libfuse2 on older releases)
-              ./Lakeside-*.AppImage
-              ```
+          body_path: .github/release-notes.md
           files: installers/*

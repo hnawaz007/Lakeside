@@ -1,7 +1,7 @@
 {
   "name": "lakeside",
   "productName": "Lakeside",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Lakeside: SQL, models, lineage, ERD and dashboards on your local data.",
   "author": "Lakeside",
   "main": "main.js",
@@ -16,7 +16,8 @@
   },
   "devDependencies": {
     "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "rcedit": "^4.0.1"
   },
   "build": {
     "appId": "com.lakeside.app",
@@ -34,6 +35,14 @@
       {
         "from": "backend-dist/lakeside-server",
         "to": "server"
+      },
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
       }
     ],
     "win": {
@@ -73,6 +82,7 @@
       "icon": "build/icon.png",
       "category": "Development",
       "artifactName": "Lakeside-${version}-${arch}.${ext}"
-    }
+    },
+    "afterPack": "afterPack.js"
   }
 }

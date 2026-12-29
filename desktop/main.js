@@ -4,6 +4,8 @@ const { spawn } = require('child_process');
 const net = require('net');
 const http = require('http');
 const path = require('path');
+// The window and taskbar icon. Packaged, the files sit in resources/ (build/ is not inside the app archive, which is why Electron's own icon showed).
+const appIcon = () => path.join(app.isPackaged ? process.resourcesPath : path.join(__dirname, 'build'), process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 const fs = require('fs');
 
 let server = null, win = null, port = 0;
@@ -50,7 +52,7 @@ async function start() {
   const s = serverPath();
   server = spawn(s.cmd, s.args, {
     cwd: s.cwd, windowsHide: true,
-    env: { ...process.env, LAKESIDE_PORT: String(port), LAKESIDE_DATA: data, PYTHONIOENCODING: 'utf-8' },
+    env: { ...process.env, LAKESIDE_PORT: String(port), LAKESIDE_DATA: data, LAKESIDE_VERSION: app.getVersion(), PYTHONIOENCODING: 'utf-8' },
   });
   let log = '';
   server.stdout.on('data', d => { log += d; });
@@ -60,7 +62,7 @@ async function start() {
 
   win = new BrowserWindow({
     width: 1500, height: 940, minWidth: 900, minHeight: 600, show: false, backgroundColor: '#12152b',
-    icon: path.join(__dirname, 'build', 'icon.png'), title: 'Lakeside',
+    icon: appIcon(), title: 'Lakeside',
     webPreferences: { contextIsolation: true, nodeIntegration: false, preload: path.join(__dirname, 'preload.js') },
   });
   Menu.setApplicationMenu(null);

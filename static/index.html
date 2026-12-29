@@ -36,6 +36,7 @@
   aside { position:relative; background:var(--panel); border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
   aside h1 { font-size:16px; margin:0; padding:12px 14px; border-bottom:1px solid var(--line); display:flex; gap:8px; align-items:center; }
   aside h1 .logo { width:30px; height:30px; flex:none; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,.25); } aside h1 b { font-size:17px; letter-spacing:.01em; }
+  #ver { flex:none; padding:7px 14px; border-top:1px solid var(--line); color:var(--mute); font-size:11.5px; user-select:text; } #ver:empty { display:none; }
   aside h1 span { color:var(--mute); font-weight:400; font-size:12px; }
   #drop { margin:10px; padding:14px; border:1.5px dashed var(--line); border-radius:8px; text-align:center; color:var(--mute); cursor:pointer; }
   #drop.over { border-color:var(--accent); color:var(--text); background:var(--drop); }
@@ -75,13 +76,31 @@
 
   main { display:grid; grid-template-rows:auto 1fr; grid-template-columns:minmax(0,1fr); min-width:0; min-height:0; }
   #top { padding:10px 14px; border-bottom:1px solid var(--line); background:var(--panel); }
-  #sql { width:100%; height:130px; resize:vertical; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; font:13px/1.5 var(--mono); tab-size:2; }
+  #edwrap { position:relative; --gw:44px; background:var(--bg); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  #gut { position:absolute; left:0; top:0; bottom:0; width:var(--gw); overflow:hidden; background:var(--panel2); border-right:1px solid var(--line); color:var(--mute); text-align:right; user-select:none; font:13px/1.5 var(--mono); }
+  #gutin { padding:10px 9px 10px 12px; white-space:pre; } #gutin i { display:block; font-style:normal; } #gutin i.cur { color:var(--text); font-weight:600; }
+  #edbox { position:relative; margin-left:var(--gw); }
+  #hl, #ml { position:absolute; inset:0; margin:0; padding:0; overflow:hidden; pointer-events:none; font:13px/1.5 var(--mono); tab-size:2; }
+  #hlin, #mlin { padding:10px; white-space:pre; min-width:100%; box-sizing:border-box; } #mlin { color:transparent; }
+  #mlin mark { color:transparent; border-radius:2px; } #mlin .mkf { background:rgba(229,192,123,.30); } #mlin .mkc { background:rgba(229,192,123,.70); outline:1px solid #e5c07b; } #mlin .mks { background:rgba(91,127,214,.10); } #mlin .mkw { text-decoration:underline wavy #e5a50a; text-decoration-thickness:1.5px; text-underline-offset:2px; background:rgba(229,165,10,.14); }
+  .qwarn { margin:10px 16px 0; padding:9px 12px; border:1px solid #e5a50a; border-left-width:4px; border-radius:8px; background:rgba(229,165,10,.09); font-size:13px; } .qwarn code { font:12.5px var(--mono); } .qwarn button { margin-left:8px; } #mlin .mke { text-decoration:underline wavy #e5484d; text-decoration-thickness:1.5px; text-underline-offset:2px; background:rgba(229,72,77,.12); }
+  .qerr { margin:14px 16px; padding:12px 14px; border:1px solid #e5484d; border-left-width:4px; border-radius:8px; background:rgba(229,72,77,.07); } .qerr .qh { font-weight:600; color:#e5484d; margin-bottom:6px; }
+  .qerr pre { margin:0 0 10px; white-space:pre-wrap; word-break:break-word; font:12.5px/1.5 var(--mono); max-height:42vh; overflow:auto; user-select:text; } .qerr details { margin:0 0 10px; color:var(--mute); font-size:12px; } .qerr details summary { cursor:pointer; margin-bottom:6px; } .qerr details pre { color:var(--mute); }
+  #gutin i.err { color:#fff; background:#e5484d; border-radius:3px; } #errtip { position:fixed; z-index:60; display:none; max-width:460px; padding:6px 9px; border-radius:7px; background:var(--panel); border:1px solid #e5484d; box-shadow:0 6px 20px var(--shade); font:12px/1.4 var(--mono); white-space:pre-wrap; color:var(--text); pointer-events:none; }
+  #mlin .mkb { background:rgba(91,127,214,.40); outline:1px solid rgba(91,127,214,.8); } #mlin .mku { background:rgba(214,69,69,.45); }
+  #fbar { position:absolute; top:6px; right:18px; z-index:6; display:flex; flex-direction:column; gap:5px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 8px; box-shadow:0 6px 20px var(--shade); font-size:12px; } #fbar[hidden] { display:none; }
+  #fbar .fr { display:flex; align-items:center; gap:5px; } #fbar input[type=text] { width:190px; padding:3px 7px; font:12.5px var(--mono); } #fbar input.bad { border-color:#d64545; }
+  #fbar button { padding:1px 7px; font-size:12px; min-width:26px; } #fbar button.on { background:var(--accent); border-color:var(--accent); color:var(--onaccent); } #fbar .cnt { min-width:64px; color:var(--mute); text-align:center; white-space:nowrap; }
+  #sql { display:block; position:relative; width:100%; height:130px; resize:vertical; background:transparent; color:transparent; caret-color:var(--text); border:0; border-radius:0; padding:10px; margin:0; box-sizing:border-box; font:13px/1.5 var(--mono); tab-size:2; white-space:pre; overflow:auto; }
+  #sql::placeholder { color:var(--mute); opacity:.75; } #sql::selection { background:rgba(91,127,214,.38); color:transparent; }
+  #hlin .kw { color:#c586c0; font-weight:600; } #hlin .fn { color:#4fb3d9; } #hlin .st { color:#8cc079; } #hlin .nu { color:#d19a66; } #hlin .cm { color:#7f8795; font-style:italic; } #hlin .id { color:#e5c07b; } #hlin .tb { color:#e5c07b; } #hlin .op { color:var(--mute); }
+  :root[data-theme=light] #hlin .kw { color:#9b3fa6; } :root[data-theme=light] #hlin .fn { color:#0b6e99; } :root[data-theme=light] #hlin .st { color:#3a7d1e; } :root[data-theme=light] #hlin .nu { color:#b35c00; } :root[data-theme=light] #hlin .cm { color:#7a8190; } :root[data-theme=light] #hlin .id, :root[data-theme=light] #hlin .tb { color:#8a6400; }
   #ac { position:fixed; z-index:50; display:none; min-width:240px; max-width:460px; max-height:264px; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:8px; box-shadow:0 8px 24px var(--shade); font:12.5px var(--mono); padding:3px; }
   #ac div { display:flex; gap:10px; align-items:baseline; padding:3px 8px; border-radius:5px; cursor:pointer; white-space:nowrap; }
   #ac div.on { background:var(--accent); color:#fff; } #ac b { font-weight:600; } #ac i { margin-left:auto; max-width:200px; overflow:hidden; text-overflow:ellipsis; font-style:normal; color:var(--mute); font-size:11px; padding-left:14px; } #ac div.on i { color:#e6efff; }
   #ac .k { width:14px; text-align:center; color:var(--mute); } #ac div.on .k { color:#fff; }
   #ac em { font-style:normal; color:var(--accent); } #ac div.on em { color:#fff; text-decoration:underline; }
-  #sql:focus { outline:none; border-color:var(--accent); }
+  #sql:focus { outline:none; } #edwrap:focus-within { border-color:var(--accent); }
   #bar { display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap; }
   #bar .sp { flex:1; }
   #status { color:var(--mute); font-size:13px; } #status.err { color:var(--err); white-space:pre-wrap; }
@@ -112,7 +131,7 @@
   .empty { color:var(--mute); padding:30px; text-align:center; }
   @media (max-width:820px) { #app { grid-template-columns:1fr; grid-template-rows:auto 1fr; height:auto; min-height:100%; }
     aside { max-height:45vh; } main { min-height:90vh; } #pager { flex-wrap:wrap; } }
-  #sql.dropping { border-color:var(--accent); background:var(--drop); }
+  #edwrap:has(#sql.dropping) { border-color:var(--accent); background:var(--drop); }
   .tbl > .head[draggable=true], .col[draggable=true] { cursor:grab; }
   #askbar { display:flex; gap:8px; margin-bottom:8px; align-items:center; }
   #askbar input[type=text] { flex:1; min-width:0; padding:8px 10px; font-size:14px; }
@@ -223,7 +242,7 @@
   .mcard pre { margin:10px 0 0; padding:10px 12px; background:var(--panel2); border-radius:8px; overflow:auto; font-size:12.5px; max-height:260px; }
   .mcard .acts { margin-left:auto; display:flex; gap:6px; } .mcard .err { color:var(--err); font-size:12.5px; margin-top:6px; white-space:pre-wrap; }
   .tbl .head .arrow { cursor:pointer; padding:2px 7px 2px 2px; margin-left:-2px; } .tbl .head .arrow:hover { color:var(--accent); } .tbl .head .name.mlink { cursor:pointer; } .tbl .head .name.mlink:hover { color:var(--accent); text-decoration:underline; }
-  #rungrp { display:flex; gap:8px; align-items:center; } #rungrp button, #mseg .fc { white-space:nowrap; } #mhead { flex-wrap:wrap; } #mhead > div:first-child { flex:1 1 360px; }
+  #rungrp { display:flex; gap:8px; align-items:center; } #rungrp button, #mseg .fc { white-space:nowrap; } #rungrp button { width:128px; padding:6px 0; font-size:13px; text-align:center; }   /* three buttons of one size: the last one used is blue, the others grey */ #mhead { flex-wrap:wrap; } #mhead > div:first-child { flex:1 1 360px; }
   #mseg { align-self:center; margin-right:8px; } #mhead .sp { flex:1; }
   #lintools { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:12px; font-size:13px; }
   #lintools select { max-width:260px; } #lintools input[type=range] { width:110px; vertical-align:middle; }
@@ -251,13 +270,40 @@
   .lsrc { font-family:var(--mono); font-size:12px; background:var(--panel2); padding:1px 7px; border-radius:5px; border:1px solid var(--line); display:inline-block; margin:1px 0; }
   .tr { font-size:11px; font-family:var(--mono); padding:1px 8px; border-radius:5px; border:1px solid var(--line); } .tr.passthrough { color:var(--mute); } .tr.rename { color:#2f6fd0; border-color:#2f6fd0; } .tr.derived { color:#b36b00; border-color:#d99a3d; } .tr.aggregated { color:#7a45c2; border-color:#a47ae0; } .tr.unknown { color:var(--err); border-color:var(--err); }
   #linpanel tbody tr[data-c] { cursor:pointer; } #linpanel tbody tr.hl td { background:var(--drop); }
+  #dc_tools { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:12px 24px; border-bottom:1px solid var(--line); } #dc_tools h2 { margin:0 8px 0 0; font-size:20px; } #dc_tools .sp { flex:1; } #dc_tools .msub { font-size:12px; } #dc_tools select { max-width:240px; }
+  #dc_panel { display:none; flex-direction:column; gap:8px; padding:10px 24px; border-bottom:1px solid var(--line); background:var(--panel2); font-size:13px; } #dc_panel textarea { width:100%; height:170px; font:12px ui-monospace,Consolas,monospace; padding:8px; box-sizing:border-box; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; } #dc_panel .krow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  #dc_scroll { flex:1; min-height:0; overflow:auto; padding:14px 24px 40px; } #dc_body { max-width:none; } #dc_body .tdesc { margin:0 0 14px; } #dc_body .tdesc label { font-size:11px; letter-spacing:.05em; color:var(--mute); text-transform:uppercase; }
+  #dc_body textarea.dd, #dc_body input.dd { width:100%; box-sizing:border-box; font:inherit; padding:6px 8px; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; } #dc_body textarea.dd { min-height:54px; resize:vertical; }
+  #dc_body table { table-layout:fixed; border-collapse:collapse; } #dc_body th { position:relative; } #dc_body th .rz { position:absolute; right:0; top:0; bottom:0; width:9px; cursor:col-resize; } #dc_body th .rz::after { content:''; position:absolute; right:3px; top:20%; bottom:20%; width:2px; background:var(--line); } #dc_body th .rz:hover::after, #dc_body th .rz.on::after { background:var(--accent); } #dc_body textarea.cd { min-height:32px; resize:none; overflow:hidden; line-height:1.35; } #dc_body th { text-align:left; font-size:11px; letter-spacing:.05em; color:var(--mute); text-transform:uppercase; padding:4px 8px; } #dc_body td { padding:4px 8px; vertical-align:top; border-top:1px solid var(--line); }
+  #dc_body td.cn { font-family:var(--mono); font-size:12.5px; white-space:nowrap; } #dc_body td.cn small { display:block; color:var(--mute); font-size:11px; } #dc_body td.st { white-space:nowrap; width:150px; font-size:12px; }
+  .dst { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11.5px; } .dst.approved { background:rgba(46,158,106,.16); color:#2e9e6a; } .dst.draft { background:rgba(224,138,30,.18); color:#c9750f; } .dst.inherited { background:rgba(91,127,214,.16); color:#5b7fd6; } .dst.none { background:rgba(128,128,128,.15); color:var(--mute); }
+  #dc_body input.dd.inherited { font-style:italic; opacity:.8; } #dc_body input.dd.draft, #dc_body textarea.dd.draft { border-color:#e08a1e; }
+  #dc_meas { margin:0 0 18px; } #dc_meas .mhead { display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap; } #dc_meas .sp { flex:1; } .msub { color:var(--mute); font-size:12px; }
+  .mcard { border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:8px; background:var(--panel); } .mcard.draft { border-color:#e08a1e; } .mcard .mtop { display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .mcard code { display:block; margin-top:4px; font-size:12.5px; } .mcard a { cursor:pointer; color:var(--accent); font-size:12px; }
+  .mform { display:flex; flex-direction:column; gap:6px; border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:10px; background:var(--panel2); } .mform .krow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .mform .krow input { flex:1; min-width:200px; }
+  #docsview .loading { color:var(--mute); padding:8px 0; }
   #erdview { display:none; grid-row:2 / span 2; min-height:0; flex-direction:column; }
+  #docsview { display:none; grid-row:2 / span 2; min-height:0; flex-direction:column; }
+  main.docs #sqlview, main.docs #chatview, main.docs #dashview, main.docs #modelsview, main.docs #runsview, main.docs #erdview { display:none; } main.docs #docsview { display:flex; }
   main.erd #sqlview, main.erd #chatview, main.erd #dashview, main.erd #modelsview, main.erd #runsview { display:none; } main.erd #erdview { display:flex; }
   #erdtools { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:12px 24px; border-bottom:1px solid var(--line); }
   #erdtools h2 { margin:0 8px 0 0; font-size:20px; } #erdtools .sp { flex:1; } #erdtools .msub { font-size:12px; }
   #erdadd { display:none; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 24px; border-bottom:1px solid var(--line); background:var(--panel2); font-size:13px; }
   #erdadd select { max-width:190px; }
-  #erdsel { display:none; align-items:center; gap:10px; padding:7px 24px; border-bottom:1px solid var(--line); background:#fdf0dc; color:#8a4b00; font-size:13px; }
+  #erddbt { display:none; flex-direction:column; gap:8px; padding:10px 24px; border-bottom:1px solid var(--line); background:var(--panel2); font-size:13px; } #erddbt .krow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  #ed_text { width:100%; height:190px; font:12px ui-monospace,Consolas,monospace; padding:8px; box-sizing:border-box; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; }
+  #erdcheck { display:none; padding:10px 24px; border-bottom:1px solid var(--line); background:var(--panel2); font-size:13px; max-height:230px; overflow:auto; }
+  #erdcheck .chh { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; } #erdcheck .chb { display:flex; gap:6px; flex:none; }
+  #erdcheck .ch { display:flex; gap:8px; align-items:baseline; padding:3px 0; cursor:pointer; } #erdcheck .ch:hover { background:rgba(128,128,128,.1); } #erdcheck .ch .d { width:10px; height:10px; border-radius:50%; flex:none; position:relative; top:1px; }
+  #erdcheck .d.ok { background:#2e9e6a; } #erdcheck .d.warn { background:#e08a1e; } #erdcheck .d.bad { background:#d64545; } #erdcheck .ch .nt { color:var(--mute); } #erdcheck h4 { margin:8px 0 2px; font-size:12px; letter-spacing:.04em; color:var(--mute); text-transform:uppercase; }
+  #erdkeys { display:none; flex-direction:column; gap:8px; padding:10px 24px; border-bottom:1px solid var(--line); background:var(--panel2); font-size:13px; }
+  #erdkeys .krow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } #erdkeys select { max-width:190px; } #erdkeys input { width:170px; }
+  #ek_list { display:flex; flex-wrap:wrap; gap:6px; } #ek_list .kc { display:inline-flex; gap:6px; align-items:center; padding:2px 8px; border-radius:12px; border:1px solid var(--line); background:var(--bg); font-size:12px; }
+  #ek_list .kinh { width:100%; font-size:12px; color:var(--mute); } #ek_list .kinh .kc { margin:4px 4px 0 0; opacity:.85; }
+  #ek_list .kc.primary { border-color:#e0b36a; } #ek_list .kc.foreign { border-color:#8fb0f0; } #ek_list .kc .x { cursor:pointer; color:var(--mute); } #ek_list .kc.off { opacity:.55; }
+  #ek_yaml { width:100%; min-height:130px; font:12px ui-monospace,Consolas,monospace; margin:6px 0; padding:8px; box-sizing:border-box; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; }
+  .erow .k.user { outline:1.5px solid currentColor; } .erow .k.inh { outline:1.5px dashed currentColor; outline-offset:0; opacity:.8; }   /* solid: set by you; dashed: carried over from the table this one is built from */
+  #erdsel {  display:none; align-items:center; gap:10px; padding:7px 24px; border-bottom:1px solid var(--line); background:#fdf0dc; color:#8a4b00; font-size:13px; }
   :root:not([data-theme=light]) #erdsel { background:#3b2c14; color:#f0c27a; }
   #erdscroll { flex:1; min-height:0; overflow:auto; background:var(--bg); background-image:radial-gradient(var(--line) 1px, transparent 1px); background-size:22px 22px; }
   #erdsizer { position:relative; } #erdgraph { position:absolute; left:0; top:0; transform-origin:0 0; } #erdsvg { position:absolute; left:0; top:0; pointer-events:none; overflow:visible; } #erdsvg path.hit { pointer-events:stroke; cursor:pointer; }
@@ -353,6 +399,11 @@
   #tiledlg textarea { width:100%; height:92px; font:12.5px/1.45 var(--mono); color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px 8px; resize:vertical; }
   #tileprev { height:300px; position:relative; border:1px solid var(--line); border-radius:8px; padding:6px; margin-top:8px; }
   #toast { position:fixed; right:18px; bottom:18px; z-index:80; display:none; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:9px 14px; box-shadow:0 8px 24px var(--shade); }
+  .joinsrow, .fbrow { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0 2px; font-size:12.5px; color:var(--mute); }
+  .jchip { cursor:pointer; padding:1px 9px; border-radius:12px; border:1px solid var(--line); font-family:var(--mono); font-size:12px; color:var(--text); background:var(--panel2); } .jchip:hover { border-color:var(--accent); }
+  .jchip.defined { border-color:#2e9e6a; } .jchip.guessed { border-style:dashed; } .jchip.none { border-color:#e08a1e; background:rgba(224,138,30,.1); }
+  .fbrow a { color:var(--accent); cursor:pointer; text-decoration:underline; }
+  #exmbody { min-width:min(640px,86vw); max-height:70vh; overflow:auto; } #exmbody .exi { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:8px 0; } #exmbody pre { margin:6px 0 0; white-space:pre-wrap; font-size:12px; max-height:140px; overflow:auto; }
   .pinrow { margin:4px 0 8px; display:flex; gap:8px; align-items:center; color:var(--mute); font-size:12.5px; }
 </style>
 </head>
@@ -380,10 +431,11 @@
     <div class="sect">Tables &amp; views</div>
     <div id="tables"></div>
     <div id="resz" title="Drag to resize the table list · double-click to reset"></div>
+    <div id="ver" title="Release version"></div>
   </aside>
   <main>
     <div id="modes">
-      <div class="mode on" data-m="sql">⌨ SQL editor</div><div class="mode" data-m="ask">💬 Ask</div><div class="mode" data-m="models">🧩 Models</div><div class="mode" data-m="erd">🔗 ERD</div><div class="mode" data-m="dash">📊 Dashboard</div><div class="mode" data-m="runs">🧾 Executions</div>
+      <div class="mode on" data-m="sql">⌨ SQL editor</div><div class="mode" data-m="ask">💬 Ask</div><div class="mode" data-m="models">🧩 Models</div><div class="mode" data-m="erd">🔗 ERD</div><div class="mode" data-m="docs">📖 Docs</div><div class="mode" data-m="dash">📊 Dashboard</div><div class="mode" data-m="runs">🧾 Executions</div>
       <div class="sp"></div><span id="modeinfo"></span><button id="theme" class="small" title="Switch light / dark theme"></button><button id="cfg2" class="small">⚙ Settings</button>
     </div>
     <div id="sqlview">
@@ -395,7 +447,9 @@
         <button id="cfg" title="Model settings">⚙ Settings</button>
       </div>
       <div id="note"></div>
-      <textarea id="sql" spellcheck="false" placeholder="SELECT * FROM my_table WHERE …   (Ctrl+Enter to run)"></textarea>
+      <div id="edwrap"><div id="gut"><div id="gutin"></div></div><div id="edbox"><pre id="ml" aria-hidden="true"><div id="mlin"></div></pre><pre id="hl" aria-hidden="true"><div id="hlin"></div></pre><textarea id="sql" spellcheck="false" wrap="off" placeholder="SELECT * FROM my_table WHERE …   (Ctrl+Enter to run)"></textarea></div>
+        <div id="fbar" hidden><div class="fr"><input type="text" id="f_q" placeholder="Find" spellcheck="false"><button id="f_cs" title="Match case">Aa</button><button id="f_ww" title="Whole word">ab</button><button id="f_re" title="Regular expression">.*</button><span class="cnt" id="f_cnt"></span><button id="f_prev" title="Previous (Shift+Enter)">↑</button><button id="f_next" title="Next (Enter)">↓</button><button id="f_x" title="Close (Esc)">×</button></div>
+          <div class="fr" id="f_rrow"><input type="text" id="f_r" placeholder="Replace" spellcheck="false"><button id="f_one" title="Replace this match">Replace</button><button id="f_all" title="Replace every match">All</button></div></div></div>
       <div id="bar">
         <button id="run" class="primary">▶ Run (Ctrl+Enter)</button>
         <button id="savetbl" title="Keep this query as a model: it builds a Silver (or Gold) table and can be re-run from the Models tab">Save as model</button>
@@ -436,7 +490,7 @@
     </div>
     <div id="modelsview"><div id="modelswrap">
       <div id="mhead"><div><h2>Models</h2><div class="msub">Each model is a saved SELECT that builds a Silver or Gold table. They run in dependency order, so one click rebuilds everything after a source changes.</div></div>
-        <div class="sp"></div><span class="fchips" id="mseg"><span class="fc on" data-v="list">☰ Models</span><span class="fc" data-v="lineage">⛓ Lineage</span></span><span id="rungrp"><button id="mrunsilver" class="small" title="Rebuild only the Silver models">▶ Run Silver</button><button id="mrungold" class="small" title="Rebuild only the Gold models">▶ Run Gold</button><button id="mrunall" class="primary" title="Rebuild every model, Silver first">▶ Run all</button></span></div>
+        <div class="sp"></div><span class="fchips" id="mseg"><span class="fc on" data-v="list">☰ Models</span><span class="fc" data-v="lineage">⛓ Lineage</span></span><span id="rungrp"><button id="mrunsilver" title="Rebuild only the Silver models">▶ Run Silver</button><button id="mrungold" title="Rebuild only the Gold models">▶ Run Gold</button><button id="mrunall" title="Rebuild every model, Silver first">▶ Run all</button></span></div>
       <div id="mlist"></div>
       <!--LIN-START--><div id="lin" style="display:none">
         <div id="lintools"><label>Focus <select id="linfocus"></select></label>
@@ -447,11 +501,25 @@
         <div id="linpanel"></div>
       </div><!--LIN-END-->
     </div></div>
+    <div id="docsview">
+      <div id="dc_tools"><h2>Docs</h2><span class="fchips" id="dc_layers"><span class="fc" data-l="bronze">Bronze</span><span class="fc" data-l="silver">Silver</span><span class="fc on" data-l="gold">Gold</span></span>
+        <select id="dc_table" title="The table or model to document"></select><button class="small primary" id="dc_draft" title="Ask the model to draft descriptions for what is still empty. You review them before they are used">✨ Draft with AI</button><button class="small primary" id="dc_sem" style="display:none" title="Gold only: ask the model to propose measures (reusable calculations like Revenue) and business names. Each measure is run first; you approve what is right">✨ Suggest measures</button><button class="small" id="dc_approve" title="Approve every draft on this table">✓ Approve drafts</button>
+        <button class="small" id="dc_imp" title="Read descriptions from a dbt YAML file">Import dbt YAML</button><button class="small" id="dc_exp" title="Export the approved descriptions, with the keys, as dbt YAML">Export dbt YAML</button>
+        <span class="sp"></span><span class="msub" id="dc_count"></span></div>
+      <div id="dc_panel"></div>
+      <div id="dc_scroll"><div id="dc_body"></div></div>
+    </div>
     <div id="erdview">
       <div id="erdtools"><h2>ERD</h2><span class="fchips" id="erdlayers"><span class="fc" data-l="bronze">Bronze</span><span class="fc" data-l="silver">Silver</span><span class="fc on" data-l="gold">Gold</span></span>
-        <button class="small" id="erdaddb" title="Add a relationship the app did not guess">+ Relationship</button><select id="erdlayout" title="How Auto layout arranges the tables"><option value="star">Star layout</option><option value="layered">Layered</option></select><span class="fchips" id="erdzoom" title="Zoom (Ctrl + mouse wheel also works)"><span class="fc" id="erdzout">−</span><span class="fc" id="erdzpct" style="min-width:46px;text-align:center" title="Back to 100%">100%</span><span class="fc" id="erdzin">+</span><span class="fc" id="erdzfit" title="Zoom so every table fits on screen">Fit</span></span><button class="small" id="erdauto" title="Put the boxes back in the chosen layout">Auto layout</button><button class="small" id="erddbml" title="Copy the diagram as DBML (opens in dbdiagram.io or ERD Studio)">Copy DBML</button><button class="small" id="erdreset" title="Bring back relationships you removed">Restore removed</button>
+        <button class="small" id="erdaddb" title="Add a relationship the app did not guess">+ Relationship</button><button class="small" id="erdkeysb" title="Say which columns are primary and foreign keys. Your keys win over the guess from column names">🔑 Keys</button><button class="small" id="erdcheckb" title="Test every relationship and key against the data: unmatched rows, repeated keys">🩺 Check</button><select id="erdlayout" title="How Auto layout arranges the tables"><option value="star">Star layout</option><option value="layered">Layered</option></select><span class="fchips" id="erdzoom" title="Zoom (Ctrl + mouse wheel also works)"><span class="fc" id="erdzout">−</span><span class="fc" id="erdzpct" style="min-width:46px;text-align:center" title="Back to 100%">100%</span><span class="fc" id="erdzin">+</span><span class="fc" id="erdzfit" title="Zoom so every table fits on screen">Fit</span></span><button class="small" id="erdauto" title="Put the boxes back in the chosen layout">Auto layout</button><button class="small" id="erddbtb" title="Export the keys and relationships as dbt YAML (tests, or semantic entities)">dbt YAML</button><button class="small" id="erddbml" title="Copy the diagram as DBML (opens in dbdiagram.io or ERD Studio)">Copy DBML</button><button class="small" id="erdreset" title="Bring back relationships you removed">Restore removed</button>
         <span class="sp"></span><span class="msub" id="erdcount"></span></div>
       <div id="erdadd"><b id="ea_title">New relationship</b> <select id="ea_ft" title="The table with the foreign key (the many side)"></select> . <select id="ea_fc"></select> <select id="ea_card"><option value="n:1">many → one</option><option value="1:1">one to one</option></select> <select id="ea_tt" title="The table being pointed at (the one side)"></select> . <select id="ea_tc"></select> <button class="small" id="ea_swap" title="Swap the two sides">⇄</button> <button class="small primary" id="ea_go">Add</button> <button class="small" id="ea_x">Cancel</button></div>
+      <div id="erdkeys"><div class="krow"><b>Keys</b> <select id="ek_t" title="Table"></select> . <select id="ek_c" title="Column"></select> <select id="ek_ty"><option value="primary">Primary key</option><option value="foreign">Foreign key</option></select> <input id="ek_e" placeholder="entity (optional)" title="Like dbt entity names: a foreign key points at the primary key with the same entity name. Left empty, the column name is used"> <span id="ek_refw" style="display:none">→ <select id="ek_rt" title="Point at this table instead of matching by entity"></select> . <select id="ek_rc"></select></span> <button class="small primary" id="ek_add">Set</button> <button class="small" id="ek_x">Close</button></div>
+        <div id="ek_list"></div>
+        <details id="ek_imp"><summary>Import from dbt YAML</summary><textarea id="ek_yaml" spellcheck="false" placeholder="models:&#10;  - name: fct_orders&#10;    columns:&#10;      - name: order_id&#10;        entity: { type: primary, name: order }&#10;      - name: customer_id&#10;        entity: { type: foreign, name: customer }"></textarea><div class="krow"><button class="small primary" id="ek_imbtn">Import</button><span class="msub">Reads column <code>entity</code> types, <code>unique</code> + <code>not_null</code> tests (primary key), <code>relationships</code> tests, constraints, and semantic_models entities.</span></div></details></div>
+      <div id="erdcheck"></div>
+      <div id="erddbt"><div class="krow"><b>Export dbt YAML</b> <select id="ed_fmt" title="How the keys are written"><option value="tests">Tests: unique, not_null, relationships</option><option value="semantic">Semantic entities (primary / foreign)</option><option value="both">Both</option></select> <select id="ed_scope" title="Which keys go in"><option value="defined">Keys you defined</option><option value="all">Everything in the diagram, guesses too</option></select> <span class="msub" id="ed_info"></span> <span style="flex:1"></span> <button class="small primary" id="ed_copy">Copy</button> <button class="small" id="ed_dl">Download</button> <button class="small" id="ed_x">Close</button></div>
+        <textarea id="ed_text" readonly spellcheck="false"></textarea></div>
       <div id="erdsel"><span id="erdseltxt"></span><button class="small" id="erdseledit" title="Change the tables, columns or kind of this relationship">Edit</button><button class="small" id="erdselrm">Remove</button><button class="small" id="erdselx">Clear</button></div>
       <div id="erdscroll"><div id="erdsizer"><div id="erdgraph"><svg id="erdsvg"></svg><div id="erdcards"></div></div></div></div>
     </div>
@@ -507,6 +575,7 @@
           <button id="csend" class="primary">Send</button>
           <button id="chistbtn" title="Past conversations, kept in the workspace">History</button>
           <button id="cnew" title="Start a new conversation">New chat</button>
+          <button id="cexb" title="Answers you marked as right. The assistant reuses them for similar questions">★ Examples</button>
         </div>
         <div id="chathist"><div class="hhead"><b>Past conversations</b><button id="chatclear" class="small" title="Delete every saved conversation">Delete all</button></div><div id="chatlist"></div></div>
         <div class="hint">Enter to send · Shift+Enter for a new line · the model runs read-only queries on your loaded tables and shows its work.</div>
@@ -523,6 +592,7 @@
   <label style="display:flex;gap:8px;align-items:flex-start;margin:14px 0;font-size:13px;cursor:pointer"><input type="checkbox" checked style="margin-top:3px"><span>Also delete the built Parquet file<br><code class="mdf" style="font-size:11.5px;color:var(--mute)"></code></span></label>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button value="cancel" class="small">Cancel</button><button value="ok" class="small" style="border-color:var(--err);color:var(--err)">Delete model</button></div>
 </form></dialog>
+<dialog id="exmdlg"><div id="exmbody"></div></dialog>
 <dialog id="exdlg"><div id="exbody"></div></dialog>
 <dialog id="tiledlg"><form method="dialog" id="tileform">
   <h3 style="margin:0 0 8px" id="tilettl">Dashboard tile</h3>
@@ -693,7 +763,7 @@ async function loadModels() {
 }
 function renderModels(ms) {
   const list = $('#mlist'); list.innerHTML = '';
-  $('#mrunall').disabled = !ms.length;
+  $('#mrunall').disabled = !ms.length; markRun();
   for (const l of ['silver', 'gold']) { const n = ms.filter(m => m.layer === l).length, b = $('#mrun' + l); b.disabled = !n; b.textContent = `▶ Run ${l[0].toUpperCase() + l.slice(1)}${n ? ' (' + n + ')' : ''}`; }
   if (!ms.length) { list.innerHTML = '<div class="empty" style="padding:30px 0">No models yet. In Ask, request a transformation (for example “add a Region and a Year column to sales_summary”) and choose <b>Add model</b>, or use <b>Save as model</b> in the SQL editor.</div>'; return; }
   const shut = JSON.parse(localStorage.getItem('pq-mshut') || '{}');
@@ -898,7 +968,10 @@ function askDeleteModel(m) {
     d.onclose = () => res(d.returnValue === 'ok' ? { file: cb.checked } : null);
   });
 }
+let runSel = localStorage.getItem('pq-runsel') || 'all';
+function markRun() { for (const k of ['silver', 'gold', 'all']) $('#mrun' + k).classList.toggle('primary', k === runSel); }
 async function runModelsBtn(layer) {
+  runSel = layer || 'all'; localStorage.setItem('pq-runsel', runSel); markRun();
   const b = $(layer ? '#mrun' + layer : '#mrunall'), all = ['#mrunsilver', '#mrungold', '#mrunall'].map(s => $(s)); all.forEach(x => x.disabled = true); b.textContent = 'Running…';
   try {
     const j = await (await api('/api/models/run', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(layer ? { layer } : {}) })).json();
@@ -946,6 +1019,7 @@ const TYGLYPH = { text: 'Aa', num: '#', date: '◷', bool: '✓' };
 const shortType = d => /^Datetime/.test(d) ? 'datetime' : /^Date$/.test(d) ? 'date' : /^Time/.test(d) ? 'time' : /^U?Int/.test(d) ? 'int' : /^(Float|Decimal)/.test(d) ? 'decimal' : /^Bool/.test(d) ? 'bool' : /^(String|Utf8|Categorical|Enum)/.test(d) ? 'text' : d.replace(/\(.*$/, '').toLowerCase();
 async function loadTables() {
   state.tables = await (await api('/api/tables')).json();
+  if (window.repaintEditor) repaintEditor();
   let mInfo = {}; try { mInfo = Object.fromEntries((await (await api('/api/models')).json()).models.map(m => [m.name, m])); } catch (e) {}
   const box = $('#tables'); box.innerHTML = '';
   const secs = {}, openSt = JSON.parse(localStorage.getItem('pq-sch') || '{"bronze":true,"silver":true,"gold":true}');
@@ -1069,13 +1143,31 @@ $('#savetbl').onclick = async () => {
   editingModel = null; status(`Model "${r.data.name}" built in ${r.data.layer}: ${fmt(r.data.rows)} rows. See the Models tab.`); loadTables();
 };
 async function run() {
-  const ta = $('#sql'), picked = ta.value.slice(ta.selectionStart, ta.selectionEnd).trim();   // highlighted text runs on its own, so a script with several queries works
-  const sql = picked || ta.value.trim(); if (!sql) return;
-  status(picked ? 'Running the selected text…' : 'Running…'); note('');
+  const ta = $('#sql'), a = ta.selectionStart, b = ta.selectionEnd; if (window.clearEditorError) clearEditorError();
+  let raw, from = 0, label = '';
+  if (a !== b && ta.value.slice(a, b).trim()) { raw = ta.value.slice(a, b); from = a; label = 'the selected text'; }   // highlighted text runs on its own
+  else { const cs = window.currentStatement ? currentStatement() : null; if (cs && cs.total > 1) { raw = cs.sql; from = cs.start; label = `statement ${cs.n} of ${cs.total}`; } else raw = ta.value; }   // several queries: the one the cursor is in
+  const sql = raw.trim(); if (!sql) return; const off = from + (raw.length - raw.trimStart().length);
+  status(label ? `Running ${label}…` : 'Running…'); note('');
   try {
     const r = await (await api('/api/query', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sql, limit:+$('#psize').value}) })).json();
-    applyResult(sql, r);
-  } catch (e) { status(e.message, true); }
+    applyResult(sql, r); if (label) status($('#status').textContent + ' · ' + label);
+    const hits = window.editorWarn ? editorWarn(sql, off) : null;          // a likely missing comma: the query ran, but not as it was probably meant
+    if (hits) {
+      const h = hits[0], w = document.createElement('div'); w.id = 'qwarn'; w.className = 'qwarn';
+      w.innerHTML = `⚠ <b>Possible missing comma.</b> <code>${esc(h.text)}</code> is read as <code>${esc(h.first)} AS ${esc(h.second)}</code>, so only one column comes back, named ${esc(h.second)}. <button class="small primary">Add the comma and run</button>`;
+      $('#gridpane').insertBefore(w, $('#gridwrap'));
+      w.querySelector('button').onclick = () => { if (ta.value.slice(h.s, h.e) !== h.text) return toast('The query changed since this was run'); editorInsert(h.at, ','); run(); };
+    }
+  } catch (e) {
+    const msg = window.cleanErr ? cleanErr(e.message) : e.message, head = label ? label[0].toUpperCase() + label.slice(1) + ' failed' : 'Query failed';
+    if (window.editorError) editorError(e.message, sql, off, !/;/.test(sql.replace(/'(?:[^']|'')*'/g, '')));
+    status(''); $('#pinfo').textContent = '';                // the error lives in the results area, once
+    $('#gridwrap').innerHTML = `<div class="qerr"><div class="qh">${esc(head)}</div><pre>${esc(msg)}</pre>${e.message.trim() !== msg ? `<details><summary>Full message from the engine</summary><pre>${esc(e.message)}</pre></details>` : ''}<button id="fixbtn" class="small primary" title="Send this query and its error to the model, which writes a corrected query">✨ Fix with assistant</button></div>`;
+    document.querySelector('[data-p=gridpane]').click();
+    $('#fixbtn').onclick = () => ask({ sql, replace: { s: off, e: off + sql.length },
+      question: `This query failed. Fix it so it runs and keeps the same intent, and change as little as possible.\n\nERROR:\n${msg.slice(0, 600)}` });
+  }
 }
 function applyResult(sql, r) {
   state.rid = r.result_id; state.sort = null; state.desc = false; state.lastSql = sql; state.colw = {};
@@ -1089,9 +1181,9 @@ function note(html, err) { const n = $('#note'); n.innerHTML = html; n.className
 
 // ---------- ask (local model)
 let askCtl = null;
-async function ask() {
+async function ask(opts) {            // opts: {question, sql, replace:{s,e}} when the assistant is asked to fix a failed query
   if (askCtl) { askCtl.abort(); return; }                       // the button is "Stop" while a question runs
-  const question = $('#q').value.trim(); if (!question) return;
+  const question = opts && opts.question ? opts.question : $('#q').value.trim(); if (!question) return;
   askCtl = new AbortController();
   const btn = $('#ask'); btn.textContent = '■ Stop'; btn.classList.remove('primary'); btn.style.borderColor = 'var(--err)';
   const t0 = Date.now(); let phase = 'Starting…', tokens = 0, raw = '', thinking = false, final = null, errMsg = null, stopped = false;
@@ -1104,7 +1196,7 @@ async function ask() {
   status(''); paint(); const timer = setInterval(paint, 250);
   try {
     const resp = await fetch('/api/ask/stream', { method:'POST', headers:{'Content-Type':'application/json'}, signal: askCtl.signal,
-      body: JSON.stringify({ question, previous_sql: $('#refine').checked ? $('#sql').value : null, limit:+$('#psize').value }) });
+      body: JSON.stringify({ question, previous_sql: opts && opts.sql ? opts.sql : $('#refine').checked ? $('#sql').value : null, limit:+$('#psize').value }) });
     if (!resp.ok) throw new Error((await resp.json().catch(() => ({}))).detail || resp.statusText);
     const reader = resp.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
@@ -1129,7 +1221,11 @@ async function ask() {
   if (errMsg) { status(''); return note(esc(errMsg), true); }
   if (!final) { status(''); return note('The model server closed the connection without an answer.', true); }
   const r = final, who = r.model ? ` <span style="color:var(--mute)">(${esc(r.model)}, ${secs}s)</span>` : '';
-  if (r.sql) $('#sql').value = r.sql;
+  if (r.sql) {
+    const ta = $('#sql'), at = opts && opts.replace;
+    if (at && ta.value.slice(at.s, at.e) === opts.sql) { ta.value = ta.value.slice(0, at.s) + r.sql + ta.value.slice(at.e); ta.focus(); ta.setSelectionRange(at.s, at.s + r.sql.length); }   // a fix replaces just the statement that failed
+    else ta.value = r.sql;
+  }
   if (r.result) {
     applyResult(r.sql || `-- profile`, r.result);
     note(`<b>Answer</b>${who}${r.attempts>1?` · fixed after ${r.attempts-1} retr${r.attempts>2?'ies':'y'}`:''} — ${esc(r.text||'')}`);
@@ -1137,7 +1233,7 @@ async function ask() {
     status(''); note(`The model's query failed after ${r.attempts} attempts:\n${esc(r.error)}\n(the SQL is in the editor so you can fix it)`, true);
   } else { status(''); note(esc(r.text)); }
 }
-$('#ask').onclick = ask;
+$('#ask').onclick = () => ask();
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ask(); } });
 
 // ---------- settings
@@ -1237,9 +1333,283 @@ $('#prev').onclick = () => goto(Math.max(0, state.offset - +$('#psize').value));
 $('#next').onclick = () => goto(state.offset + +$('#psize').value);
 $('#psize').onchange = () => goto(0);
 $('#run').onclick = run;
+// ---------- editor: syntax highlighting, line numbers, comment toggle. The textarea stays the source of truth; a coloured copy sits behind it
+{
+  const ta = $('#sql'), hlin = $('#hlin'), gutin = $('#gutin'), gut = $('#gut');
+  const KW = new Set(('select from where group by order having limit offset join left right inner full outer cross natural on using as and or not in is null like ilike between case when then else end distinct union all intersect except with recursive over partition rows range unbounded preceding following current row asc desc nulls first last true false exists any some interval cast create table view replace insert into values update set delete drop alter add column default primary key foreign references qualify pivot unpivot lateral filter within').split(' '));
+  const RE = /(--[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|('(?:[^']|'')*(?:'|$))|("(?:[^"]|"")*(?:"|$))|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)|([(),.;*+\-/%=<>!|&:]+)|([\s\S])/g;
+  const esc2 = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function paint(sql) {
+    let out = '', m, last = 0; RE.lastIndex = 0;
+    const known = new Set((typeof state !== 'undefined' && state.tables ? state.tables : []).map(t => t.name.toLowerCase()));
+    while ((m = RE.exec(sql))) {
+      const t = m[0]; let c = '';
+      if (m[1]) c = 'cm'; else if (m[2]) c = 'st'; else if (m[3]) c = known.has(t.slice(1, -1).toLowerCase()) ? 'tb' : 'id'; else if (m[4]) c = 'nu';
+      else if (m[5]) { const w = t.toLowerCase(); if (KW.has(w)) c = 'kw'; else if (/^\s*\(/.test(sql.slice(RE.lastIndex, RE.lastIndex + 40))) c = 'fn'; else if (known.has(w)) c = 'tb'; }
+      else if (m[6]) c = 'op';
+      out += c ? `<span class="${c}">${esc2(t)}</span>` : esc2(t);
+    }
+    return out + '\n';                     // a last empty line still takes room
+  }
+  let curLine = -1;
+  let ERR = null, WARN = null, stmtKey = '';
+  const FIND = { open: false, q: '', cs: false, ww: false, re: false, matches: [], cur: -1, bad: false }; let brk = null;
+  function render() {
+    WARN = null; ERR = null;                   // any change to the text (typing, Format, a fix from the assistant) ends the error marking
+    const v = ta.value; hlin.innerHTML = paint(v);
+    const n = v.split('\n').length; if (gutin.childElementCount !== n || gutin.dataset.n !== String(n)) { gutin.innerHTML = Array.from({ length: n }, (_, i) => `<i>${i + 1}</i>`).join(''); gutin.dataset.n = n; curLine = -1; }
+    $('#edwrap').style.setProperty('--gw', (String(n).length * 8 + 28) + 'px'); gutErr(); sync(); mark(); if (FIND.open) findRun(false); else renderMarks();
+  }
+  function sync() { const t = `translate(${-ta.scrollLeft}px, ${-ta.scrollTop}px)`; hlin.style.transform = t; $('#mlin').style.transform = t; gutin.style.transform = `translateY(${-ta.scrollTop}px)`; }
+  function mark() {
+    bracketMatch(); stmtMark();
+    const l = ta.value.slice(0, ta.selectionStart).split('\n').length - 1; if (l === curLine) return;
+    const k = gutin.children; if (k[curLine]) k[curLine].classList.remove('cur'); if (k[l]) k[l].classList.add('cur'); curLine = l;
+  }
+  // programmatic ta.value = … (history, formatter, Ask…) must repaint too
+  const d = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+  Object.defineProperty(ta, 'value', { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); render(); } });
+  ta.addEventListener('input', render); ta.addEventListener('scroll', sync);
+  ['keyup', 'click', 'focus'].forEach(ev => ta.addEventListener(ev, mark)); document.addEventListener('selectionchange', () => { if (document.activeElement === ta) mark(); });
+  new ResizeObserver(sync).observe(ta);
+  window.repaintEditor = () => { const w = WARN, e = ERR; render(); WARN = w; ERR = e; gutErr(); renderMarks(); };   // text unchanged, so keep any error/warning marks               // the table list changed: table names are coloured
+  render();
+
+  // ---- marks: all find matches, the current one, and the bracket pair at the caret, drawn on a layer behind the text
+  function inertRanges(sql) {          // [start, end, kind] of every comment and string
+    const out = []; let m; RE.lastIndex = 0;
+    while ((m = RE.exec(sql))) { if (m[1]) out.push([m.index, m.index + m[0].length, 'c']); else if (m[2] || m[3]) out.push([m.index, m.index + m[0].length, 's']); }
+    return out;
+  }
+  function bracketMatch() {
+    const t = ta.value, a = ta.selectionStart; let r = null;
+    if (a === ta.selectionEnd) {
+      const dead = inertRanges(t), inert = i => dead.some(x => i >= x[0] && i < x[1]);
+      for (const i of [a - 1, a]) {
+        const ch = t[i]; if (!ch || !'()[]'.includes(ch) || inert(i)) continue;
+        const open = '(['.includes(ch), want = { '(': ')', '[': ']', ')': '(', ']': '[' }[ch], dir = open ? 1 : -1; let depth = 0, j = -1;
+        for (let k = i; k >= 0 && k < t.length; k += dir) { if (inert(k)) continue; if (t[k] === ch) depth++; else if (t[k] === want && --depth === 0) { j = k; break; } }
+        r = j < 0 ? { a: i, b: -1 } : { a: i, b: j }; break;
+      }
+    }
+    const key = r ? r.a + ':' + r.b : ''; if (key !== (brk ? brk.a + ':' + brk.b : '')) { brk = r; renderMarks(); }
+  }
+  function renderMarks() {
+    const t = ta.value, cls = new Array(t.length + 1).fill('');
+    const cs = t.includes(';') ? currentStatement() : null; if (cs && cs.total > 1) for (let i = cs.start; i < cs.end; i++) cls[i] = 'mks';
+    if (FIND.open) FIND.matches.forEach((m, n) => { for (let i = m[0]; i < m[1]; i++) cls[i] = n === FIND.cur ? 'mkc' : 'mkf'; });
+    if (WARN) WARN.forEach(w => { for (let i = w.s; i < w.e; i++) cls[i] = (cls[i] ? cls[i] + ' ' : '') + 'mkw'; });
+    if (ERR) for (let i = ERR.s; i < ERR.e && i <= t.length; i++) cls[i] = (cls[i] ? cls[i] + ' ' : '') + 'mke';
+    if (brk) { cls[brk.a] = brk.b < 0 ? 'mku' : 'mkb'; if (brk.b >= 0) cls[brk.b] = 'mkb'; }
+    let out = '', i = 0;
+    while (i <= t.length) { let j = i + 1; while (j <= t.length && cls[j] === cls[i]) j++; const seg = esc2(t.slice(i, j)); out += cls[i] ? `<mark class="${cls[i]}">${seg}</mark>` : seg; i = j; }
+    $('#mlin').innerHTML = out + '\n';
+  }
+
+  // ---- auto-close ( [ ' " and type-over of the closing character
+  const PAIR = { '(': ')', '[': ']', "'": "'", '"': '"' };
+  // quiet edits (indent, comment, replace) must not pop the autocomplete list open
+  function put(text, quiet) { window.__noAc = !!quiet; try { if (!document.execCommand || !document.execCommand('insertText', false, text)) { const a = ta.selectionStart; ta.setRangeText(text, a, ta.selectionEnd, 'end'); render(); } } finally { window.__noAc = false; } }
+  ta.addEventListener('keydown', e => {
+    if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key, a = ta.selectionStart, b = ta.selectionEnd, t = ta.value, next = t[a] || '', prev = t[a - 1] || '';
+    if (k === 'Backspace' && a === b && PAIR[prev] && next === PAIR[prev]) { e.preventDefault(); ta.setSelectionRange(a - 1, a + 1); put('', true); return; }
+    if (!(k in PAIR) && k !== ')' && k !== ']') return;
+    if (a !== b && k in PAIR) { e.preventDefault(); put(k + t.slice(a, b) + PAIR[k], true); ta.setSelectionRange(a + 1, b + 1); return; }     // wrap the selection
+    if (a === b && next === k && (k === ')' || k === ']' || k === "'" || k === '"')) { e.preventDefault(); ta.setSelectionRange(a + 1, a + 1); return; }   // type over what was auto-closed
+    if (!(k in PAIR)) return;
+    if (inertRanges(t).some(x => a > x[0] && a < x[1])) return;                                             // inside a string or comment: plain character
+    if ((k === "'" || k === '"') && /\w/.test(prev)) return;                                                // an apostrophe or a closing quote
+    if (/\w/.test(next) || (next === k && (k === "'" || k === '"'))) return;
+    e.preventDefault(); put(k + PAIR[k]); ta.setSelectionRange(a + 1, a + 1);
+  });
+
+  // ---- find and replace (Ctrl+F / Ctrl+H)
+  const fq = $('#f_q'), fr = $('#f_r'), fbar = $('#fbar');
+  function findRegex() {
+    if (!FIND.q) return null;
+    let src = FIND.re ? FIND.q : FIND.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); if (FIND.ww) src = '\\b(?:' + src + ')\\b';
+    try { return new RegExp(src, 'g' + (FIND.cs ? '' : 'i')); } catch { return undefined; }
+  }
+  function findRun(pick) {
+    const re = findRegex(), t = ta.value; FIND.matches = []; FIND.bad = re === undefined;
+    if (re) { let m; while ((m = re.exec(t)) && FIND.matches.length < 5000) { if (m[0] === '') { re.lastIndex++; continue; } FIND.matches.push([m.index, m.index + m[0].length]); } }
+    if (pick) { const at = ta.selectionStart; FIND.cur = FIND.matches.findIndex(m => m[0] >= at); if (FIND.cur < 0 && FIND.matches.length) FIND.cur = 0; }
+    else if (FIND.cur >= FIND.matches.length) FIND.cur = FIND.matches.length - 1;
+    if (FIND.cur < 0 && FIND.matches.length) FIND.cur = 0;
+    fq.classList.toggle('bad', FIND.bad); findCount(); renderMarks();
+  }
+  function findCount(msg) {
+    $('#f_cnt').textContent = msg || (FIND.bad ? 'Bad pattern' : !FIND.q ? '' : !FIND.matches.length ? 'No results' : `${FIND.cur + 1} of ${FIND.matches.length}${FIND.matches.length >= 5000 ? '+' : ''}`);
+  }
+  function showMatch() {               // scroll the editor so the current match is on screen (the editor keeps its own selection)
+    const m = FIND.matches[FIND.cur]; if (!m) return;
+    const before = ta.value.slice(0, m[0]), line = before.split('\n').length - 1, col = before.length - before.lastIndexOf('\n') - 1, lh = 19.5, cw = 7.85;
+    if (line * lh < ta.scrollTop) ta.scrollTop = Math.max(0, line * lh - lh); else if ((line + 2) * lh + 20 > ta.scrollTop + ta.clientHeight) ta.scrollTop = (line + 2) * lh + 20 - ta.clientHeight;
+    if (col * cw < ta.scrollLeft) ta.scrollLeft = Math.max(0, col * cw - 40); else if ((col + 10) * cw > ta.scrollLeft + ta.clientWidth - 30) ta.scrollLeft = (col + 10) * cw - ta.clientWidth + 30;
+    ta.setSelectionRange(m[0], m[1]); sync();
+  }
+  function findStep(d) {
+    if (!FIND.matches.length) return; FIND.cur = (FIND.cur + d + FIND.matches.length) % FIND.matches.length; findCount(); showMatch(); renderMarks();
+  }
+  function findOpen(withReplace) {
+    const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd); if (sel && !sel.includes('\n')) { fq.value = sel; FIND.q = sel; }
+    FIND.open = true; fbar.hidden = false; $('#f_rrow').style.display = withReplace ? '' : 'none'; findRun(true);
+    fq.focus(); fq.select();
+  }
+  function findClose() { FIND.open = false; fbar.hidden = true; renderMarks(); ta.focus(); }
+  function replaceText(from, to, text) { ta.focus(); ta.setSelectionRange(from, to); put(text, true); }
+  function replacement(m) { const re = findRegex(); return FIND.re && re ? m.replace(new RegExp(re.source, re.flags.replace('g', '')), fr.value) : fr.value; }
+  $('#edwrap').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.code === 'KeyF' || e.code === 'KeyH')) { e.preventDefault(); findOpen(e.code === 'KeyH'); }
+  }, true);
+  fbar.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); findClose(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (e.target === fr) $('#f_one').click(); else findStep(e.shiftKey ? -1 : 1); }
+  });
+  fq.addEventListener('input', () => { FIND.q = fq.value; findRun(true); showMatch(); });
+  [['#f_cs', 'cs'], ['#f_ww', 'ww'], ['#f_re', 're']].forEach(([id, k]) => $(id).onclick = () => { FIND[k] = !FIND[k]; $(id).classList.toggle('on', FIND[k]); findRun(true); showMatch(); });
+  $('#f_next').onclick = () => findStep(1); $('#f_prev').onclick = () => findStep(-1); $('#f_x').onclick = findClose;
+  $('#f_one').onclick = () => {
+    const m = FIND.matches[FIND.cur]; if (!m) return; const text = ta.value.slice(m[0], m[1]);
+    replaceText(m[0], m[1], replacement(text)); findRun(false); FIND.cur = FIND.matches.findIndex(x => x[0] >= m[0] + replacement(text).length); if (FIND.cur < 0 && FIND.matches.length) FIND.cur = 0; findCount(); showMatch(); renderMarks(); fq.focus();
+  };
+  $('#f_all').onclick = () => {
+    const re = findRegex(); if (!re || !FIND.matches.length) return; const n = FIND.matches.length;
+    const out = ta.value.replace(re, m => replacement(m)); replaceText(0, ta.value.length, out); findRun(false); findCount(`Replaced ${n}`); fq.focus();
+  };
+
+  // ---- the statement under the caret: a script with several queries runs one at a time (split on ; outside strings and comments)
+  function statements(t) {
+    const dead = inertRanges(t), inert = new Uint8Array(t.length + 1); dead.forEach(x => { for (let i = x[0]; i < x[1]; i++) inert[i] = x[2] === 'c' ? 2 : 1; });
+    const out = []; let from = 0;
+    const push = (a, b) => { let hasSql = false; for (let i = a; i < b; i++) if (inert[i] !== 2 && !/\s/.test(t[i])) { hasSql = true; break; } if (!hasSql) return; while (/\s/.test(t[a])) a++; while (b > a && /\s/.test(t[b - 1])) b--; out.push({ s: a, e: b }); };
+    for (let i = 0; i < t.length; i++) if (t[i] === ';' && !inert[i]) { push(from, i); from = i + 1; }
+    push(from, t.length); return out;
+  }
+  function currentStatement() {
+    const t = ta.value, all = statements(t), pos = ta.selectionStart; if (!all.length) return { sql: '', start: 0, end: 0, n: 1, total: 0 };
+    let k = all.findIndex(x => pos >= x.s && pos <= x.e); if (k < 0) { k = -1; all.forEach((x, i) => { if (x.e < pos) k = i; }); if (k < 0) k = 0; }
+    return { sql: t.slice(all[k].s, all[k].e), start: all[k].s, end: all[k].e, n: k + 1, total: all.length };
+  }
+  window.currentStatement = currentStatement;
+  function stmtMark() { const key = ta.value.includes(';') ? (() => { const c = currentStatement(); return c.total > 1 ? c.start + ':' + c.end : ''; })() : ''; if (key !== stmtKey) { stmtKey = key; renderMarks(); } }
+
+  // ---- show a failed query's error in the editor: underline where it points, mark the line number, explain on hover
+  function lineStart(t, n) { let i = 0; while (--n > 0) { const j = t.indexOf('\n', i); if (j < 0) return -1; i = j + 1; } return i; }
+  // a missing comma in a SELECT list makes the second name an alias ("SELECT name id" is "name AS id"): legal SQL, but when both words are real columns it is almost always a slip
+  const ITEM = /^((?:[A-Za-z_]\w*\.)?(?:"(?:[^"]|"")+"|[A-Za-z_]\w*))\s+("(?:[^"]|"")+"|[A-Za-z_]\w*)$/;
+  function lintSelect(sql) {
+    const dead = inertRanges(sql), inert = new Uint8Array(sql.length + 1); dead.forEach(x => { for (let i = x[0]; i < x[1]; i++) inert[i] = 1; });
+    const cols = new Set(); (typeof state !== 'undefined' && state.tables ? state.tables : []).forEach(t => (t.columns || []).forEach(c => cols.add(String(c.name).toLowerCase())));
+    const out = [], re = /\bselect\b/gi; let m; const bare = x => x.replace(/^"|"$/g, '').replace(/""/g, '"').toLowerCase();
+    while ((m = re.exec(sql))) {
+      if (inert[m.index]) continue; const items = []; let depth = 0, start = re.lastIndex;
+      for (let i = start; i <= sql.length; i++) {
+        if (i === sql.length) { items.push([start, i]); break; } if (inert[i]) continue; const ch = sql[i];
+        if (ch === '(') depth++; else if (ch === ')') { if (depth === 0) { items.push([start, i]); break; } depth--; }
+        else if (depth === 0 && ch === ';') { items.push([start, i]); break; }
+        else if (depth === 0 && ch === ',') { items.push([start, i]); start = i + 1; }
+        else if (depth === 0 && (ch === 'f' || ch === 'F') && /^from\b/i.test(sql.slice(i, i + 5)) && (i === 0 || /\W/.test(sql[i - 1]))) { items.push([start, i]); break; }
+      }
+      for (const [a, b] of items) {
+        const raw = sql.slice(a, b), t = raw.trim(), lead = raw.length - raw.trimStart().length, mm = ITEM.exec(t); if (!mm) continue;
+        const f = bare(mm[1].split('.').pop()), g = bare(mm[2]);
+        if (cols.has(f) && cols.has(g) && !KW.has(f) && !KW.has(g)) out.push({ s: a + lead, e: a + lead + t.length, at: a + lead + mm[1].length, text: t, first: mm[1], second: mm[2] });
+      }
+    }
+    return out;
+  }
+  window.editorWarn = (sql, off) => { const hits = lintSelect(sql); if (!hits.length) return null; WARN = hits.map(h => ({ ...h, s: h.s + off, e: h.e + off, at: h.at + off })); renderMarks(); return WARN; };
+  window.editorInsert = (pos, text) => { ta.focus(); ta.setSelectionRange(pos, pos); put(text, true); };
+  window.cleanErr = m => String(m || '').split(/\n\s*\n\s*Resolved plan/)[0].replace(/\n\s*\n/g, '\n').trim();
+  window.editorError = (msg, sql, off, single) => {
+    const t = ta.value, dead = inertRanges(sql), inDead = i => dead.some(x => i >= x[0] && i < x[1]); let r = null, m;
+    if (single && (m = /Line:\s*(\d+),\s*Column:\s*(\d+)/.exec(msg))) {
+      const ls = lineStart(sql, +m[1]); if (ls >= 0) { let i = Math.min(ls + (+m[2]) - 1, sql.length - 1), j = i; if (/\w/.test(sql[i])) { while (i > ls && /\w/.test(sql[i - 1])) i--; while (j < sql.length && /\w/.test(sql[j])) j++; } else j = i + 1; r = [i, Math.max(j, i + 1)]; }
+    }
+    if (!r) for (const re of [/unable to find column "([^"]+)"/i, /relation '([^']+)' was not found/i, /at or near "([^"]+)"/i, /Table with name (\S+) does not exist/i, /column "([^"]+)" not found/i, /column named "([^"]+)"/i, /function (\w+)/i]) {
+      const w = re.exec(msg); if (!w) continue; const rx = new RegExp('(?<![\\w])"?' + w[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"?(?![\\w])', 'gi'); let q;
+      while ((q = rx.exec(sql))) if (!inDead(q.index)) { r = [q.index, q.index + q[0].length]; break; } if (r) break;
+    }
+    if (!r && (m = /LINE (\d+):/.exec(msg))) { const ls = lineStart(sql, +m[1]); if (ls >= 0) { const le = sql.indexOf('\n', ls); r = [ls, le < 0 ? sql.length : le]; } }
+    if (!r) { const le = sql.indexOf('\n'); r = [0, le < 0 ? sql.length : le]; }          // no position in the message: the first line of the query
+    ERR = { s: off + r[0], e: off + r[1], msg: window.cleanErr(msg) }; gutErr(); renderMarks(); revealAt(ERR.s);
+  };
+  window.clearEditorError = () => { const f = $('#fixbtn'); if (f) f.remove(); const w = $('#qwarn'); if (w) w.remove(); if (!ERR && !WARN) return; ERR = null; WARN = null; gutErr(); renderMarks(); };
+  function gutErr() {
+    for (const i of gutin.querySelectorAll('i.err')) { i.classList.remove('err'); i.removeAttribute('title'); }
+    if (!ERR) return; const l = ta.value.slice(0, ERR.s).split('\n').length - 1, el = gutin.children[l]; if (el) { el.classList.add('err'); el.title = ERR.msg; }
+  }
+  function revealAt(i) {
+    const line = ta.value.slice(0, i).split('\n').length - 1, lh = 19.5;
+    if (line * lh < ta.scrollTop) ta.scrollTop = Math.max(0, line * lh - lh); else if ((line + 2) * lh + 20 > ta.scrollTop + ta.clientHeight) ta.scrollTop = (line + 2) * lh + 20 - ta.clientHeight;
+    sync();
+  }
+  ta.addEventListener('input', () => window.clearEditorError());   // an edit ends the marking and the stale Fix button
+  const tip = Object.assign(document.createElement('div'), { id: 'errtip' }); document.body.appendChild(tip);
+  let cw = 0; function charW() { if (!cw) { const c = document.createElement('canvas').getContext('2d'); c.font = '13px ' + getComputedStyle(ta).fontFamily; cw = c.measureText('M').width || 7.85; } return cw; }
+  ta.addEventListener('mousemove', e => {
+    if (!ERR) { tip.style.display = 'none'; return; }
+    const r = ta.getBoundingClientRect(), y = e.clientY - r.top - 10 + ta.scrollTop, x = e.clientX - r.left - 10 + ta.scrollLeft, lines = ta.value.split('\n'), li = Math.floor(y / 19.5);
+    let hit = false; if (li >= 0 && li < lines.length) { let base = 0; for (let k = 0; k < li; k++) base += lines[k].length + 1; const idx = base + Math.min(Math.max(0, Math.floor(x / charW())), lines[li].length); hit = idx >= ERR.s - 1 && idx <= ERR.e; }
+    if (hit) { tip.textContent = ERR.msg; tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 12, innerWidth - 480) + 'px'; tip.style.top = (e.clientY + 18) + 'px'; } else tip.style.display = 'none';
+  });
+  ta.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+
+  // ---- Tab / Shift+Tab indent or outdent every selected line; Tab on a blank line continues the line above; Enter keeps the indent
+  function indentLines(dir) {
+    const t = ta.value, a = ta.selectionStart, b0 = ta.selectionEnd; let b = b0; const from = t.lastIndexOf('\n', a - 1) + 1; if (b > a && t[b - 1] === '\n') b--;
+    let to = t.indexOf('\n', b); if (to < 0) to = t.length;
+    const lines = t.slice(from, to).split('\n'), out = lines.map(l => dir > 0 ? (l.trim() ? '  ' + l : l) : l.replace(/^(?:\t| {1,2})/, '')), text = out.join('\n');
+    if (text === t.slice(from, to)) return;
+    ta.setSelectionRange(from, to); put(text, true);
+    const first = out[0].length - lines[0].length, total = text.length - (to - from), na = Math.max(from, a + first);
+    ta.setSelectionRange(na, Math.max(na, b0 + total));
+  }
+  ta.addEventListener('keydown', e => {
+    if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Tab') {
+      e.preventDefault(); const t = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+      if (e.shiftKey) return indentLines(-1);
+      if (t.slice(a, b).includes('\n')) return indentLines(1);
+      const ls = t.lastIndexOf('\n', a - 1) + 1, before = t.slice(ls, a);
+      if (a === b && !before.trim()) {            // blank line: line up with the line above before indenting further
+        const above = t.slice(0, ls).split('\n').reverse().find(l => l.trim()), ind = above ? above.match(/^[ \t]*/)[0] : '';
+        if (ind.length > before.length) { put(ind.slice(before.length), true); return; }
+      }
+      put('  ', true);
+    } else if (e.key === 'Enter' && !e.shiftKey) {
+      if ($('#ac') && $('#ac').style.display === 'block') return;
+      const t = ta.value, a = ta.selectionStart, ls = t.lastIndexOf('\n', a - 1) + 1, line = t.slice(ls, a), ind = line.match(/^[ \t]*/)[0], open = /\(\s*$/.test(line);
+      if (!ind && !open) return;
+      e.preventDefault(); const close = open && t[ta.selectionEnd] === ')', at = a + 1 + ind.length + (open ? 2 : 0);
+      put('\n' + ind + (open ? '  ' : '') + (close ? '\n' + ind : ''), true); ta.setSelectionRange(at, at);
+    }
+  });
+
+  // Ctrl+/ (or Cmd+/) toggles "-- " on the lines touched by the selection; Shift+/ does the same while text is selected (without a selection it still types ?)
+  function toggleComment() {
+    const t = ta.value; let a = ta.selectionStart, b = ta.selectionEnd; const had = a !== b;
+    const from = t.lastIndexOf('\n', a - 1) + 1; if (had && t[b - 1] === '\n') b--;                 // a selection that ends at the start of a line leaves that line alone
+    let to = t.indexOf('\n', b); if (to < 0) to = t.length;
+    const lines = t.slice(from, to).split('\n'), body = lines.filter(l => l.trim());
+    if (!body.length) return;
+    const un = body.every(l => /^\s*--/.test(l)), ind = Math.min(...body.map(l => l.match(/^\s*/)[0].length));
+    const out = lines.map(l => !l.trim() ? l : un ? l.replace(/^(\s*)-- ?/, '$1') : l.slice(0, ind) + '-- ' + l.slice(ind)).join('\n');
+    ta.focus(); ta.setSelectionRange(from, to);
+    window.__noAc = true; try { if (!document.execCommand || !document.execCommand('insertText', false, out)) { ta.setRangeText(out, from, to, 'end'); render(); } } finally { window.__noAc = false; }   // execCommand keeps Ctrl+Z working
+    ta.setSelectionRange(from, from + out.length); render();
+  }
+  ta.addEventListener('keydown', e => {
+    if (e.code !== 'Slash' || e.altKey) return;
+    if (e.ctrlKey || e.metaKey) { e.preventDefault(); toggleComment(); }
+    else if (e.shiftKey && ta.selectionStart !== ta.selectionEnd) { e.preventDefault(); toggleComment(); }
+  });
+}
+
 $('#sql').addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
-  if (e.key === 'Tab') { e.preventDefault(); insert('  '); }
 });
 
 // ---------- drop a table or column onto the editor
@@ -1321,8 +1691,8 @@ $('#sql').addEventListener('keydown', e => {
   function caretXY() {            // pixel position of the caret, via a hidden mirror of the textarea
     const cs = getComputedStyle(ta), d = document.createElement('div');
     ['fontFamily','fontSize','lineHeight','letterSpacing','tabSize','paddingTop','paddingLeft','paddingRight','paddingBottom','borderTopWidth','borderLeftWidth','borderRightWidth','boxSizing'].forEach(k => d.style[k] = cs[k]);
-    Object.assign(d.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', wordWrap: 'break-word', width: ta.clientWidth + 'px', top: 0, left: 0 });
-    d.style.width = cs.width; d.textContent = ta.value.slice(0, ta.selectionStart); const s = document.createElement('span'); s.textContent = '.'; d.appendChild(s); document.body.appendChild(d);
+    Object.assign(d.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre', width: 'max-content', top: 0, left: 0 });
+    d.textContent = ta.value.slice(0, ta.selectionStart); const s = document.createElement('span'); s.textContent = '.'; d.appendChild(s); document.body.appendChild(d);
     const r = ta.getBoundingClientRect(), x = r.left + s.offsetLeft - ta.scrollLeft, y = r.top + s.offsetTop - ta.scrollTop, lh = parseFloat(cs.lineHeight) || 19; d.remove();
     return { x, y: y + lh };
   }
@@ -1350,7 +1720,7 @@ $('#sql').addEventListener('keydown', e => {
     ta.setRangeText(it.ins, ac.start, end, 'end'); close(); ta.focus();
     ta.dispatchEvent(new Event('input', { bubbles: false }));            // lets other listeners (e.g. unsaved-state) notice the edit
   }
-  ta.addEventListener('input', e => { if (e instanceof InputEvent) open(false); });   // typing only; accept() fires a plain Event
+  ta.addEventListener('input', e => { if (e instanceof InputEvent && !window.__noAc) open(false); });   // typing only; accept() fires a plain Event
   ta.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); return open(true); }
     if (box.style.display !== 'block') return;
@@ -1593,7 +1963,7 @@ const erdKey = r => `${r.from}.${r.fcol}>${r.to}.${r.tcol}`;
 const ERD_W = 236, ERD_ROW = 22, ERD_HEAD = 34, ERD_SHOW = 9;
 async function loadErd() {
   try { ERD.data = await (await api('/api/erd')).json(); } catch (e) { $('#erdcards').innerHTML = `<div id="erdempty">${esc(e.message)}</div>`; return; }
-  ERD.state = ERD.data.state;
+  ERD.state = ERD.data.state; if (!ERD.state.keys) ERD.state.keys = []; ERD.checks = null; $('#erdcheck').style.display = 'none';      // the data or the keys changed: earlier results no longer apply
   const have = new Set(ERD.data.tables.map(t => t.layer)); if (![...ERD.layers].some(l => have.has(l))) ERD.layers = new Set(have.has('gold') ? ['gold'] : have.has('silver') ? ['silver'] : ['bronze']);
   drawErd();
 }
@@ -1646,7 +2016,7 @@ function drawErd() {
   box.innerHTML = vis.map(t => {
     const p = ERD.pos[t.id], more = t.columns.length > ERD_SHOW, shown = erdShown(t);
     return `<div class="ecard" data-t="${esc(t.id)}" style="left:${p[0]}px;top:${p[1]}px;--lc:${LCOL[t.layer] || '#9aa4b2'}"><div class="eh"><b title="${esc(t.id)}">${esc(t.id)}</b>${t.rows != null ? `<i>${fmt(t.rows)} rows</i>` : ''}<span class="lt">${esc(t.layer.slice(0, 3))}</span></div>`
-      + shown.map(c => `<div class="erow" data-c="${esc(c.name)}"><span class="k ${c.pk ? 'pk' : c.fk ? 'fk' : ''}">${c.pk ? 'PK' : c.fk ? 'FK' : ''}</span><span class="n" title="${esc(c.name)}">${esc(c.name)}</span><span class="t">${esc(c.type)}</span></div>`).join('')
+      + shown.map(c => `<div class="erow" data-c="${esc(c.name)}"><span class="k ${c.pk ? 'pk' : c.fk ? 'fk' : ''}${c.user ? ' user' : c.inh ? ' inh' : ''}" title="${c.user ? 'Key you defined' : c.inh ? 'Carried over from ' + esc(c.inh) : c.pk || c.fk ? 'Guessed key' : ''}">${c.pk ? 'PK' : c.fk ? 'FK' : ''}</span><span class="n" title="${esc(c.name)}">${esc(c.name)}</span><span class="t">${esc(c.type)}</span></div>`).join('')
       + (more ? `<div class="emore">${ERD.open.has(t.id) ? 'Show fewer' : `Show all ${t.columns.length} columns`}</div>` : '') + '</div>';
   }).join('');
   box.querySelectorAll('.ecard').forEach(el => {
@@ -1680,15 +2050,15 @@ function erdEdges(vis, rels) {
   let W = 600, H = 400; for (const e of Object.values(cards)) { W = Math.max(W, e.offsetLeft + e.offsetWidth + 80); H = Math.max(H, e.offsetTop + e.offsetHeight + 80); }
   ERD.W = W; ERD.H = H; g.style.width = W + 'px'; g.style.height = H + 'px'; svg.setAttribute('width', W); svg.setAttribute('height', H); erdApplyZoom();
   const anchor = (card, col) => { const row = card.querySelector(`.erow[data-c="${CSS.escape(col)}"]`); return { y: card.offsetTop + (row ? row.offsetTop + row.offsetHeight / 2 : 17), l: card.offsetLeft, r: card.offsetLeft + card.offsetWidth }; };
-  let html = '<defs>' + [['b', '#5b7fd6'], ['g', '#e6b94c']].map(([k, c]) => `<marker id="earr-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('') + '</defs>';
+  let html = '<defs>' + [['b', '#5b7fd6'], ['g', '#e6b94c'], ['w', '#e08a1e'], ['r', '#d64545'], ['o', '#2e9e6a']].map(([k, c]) => `<marker id="earr-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('') + '</defs>';
   for (const r of rels) {
     const a = cards[r.from], b = cards[r.to]; if (!a || !b) continue;
     const A = anchor(a, r.fcol), B = anchor(b, r.tcol), right = B.l >= A.r - 4, left = B.r <= A.l + 4;
     const sx = right ? A.r : left ? A.l : A.r, ex = right ? B.l : left ? B.r : B.r, ds = right ? 1 : -1, de = right ? -1 : 1;
     const dx = right || left ? Math.max(40, Math.abs(ex - sx) / 2) : 60;
     const d = `M${sx},${A.y} C${sx + ds * dx},${A.y} ${ex + (right || left ? de * dx : 60)},${B.y} ${ex},${B.y}`;
-    const on = ERD.sel === r.key, lit = ERD.tsel && (r.from === ERD.tsel || r.to === ERD.tsel), col = on ? '#e6b94c' : '#5b7fd6', cls = lit ? ' class="flow"' : ERD.tsel ? ' class="dim"' : '';
-    html += `<path${cls} d="${d}" fill="none" stroke="${col}" stroke-width="${on || lit ? 2.6 : 1.6}"${r.card === '1:1' ? '' : ` marker-start="url(#earr-${on ? 'g' : 'b'})"`}/><path class="hit" data-k="${esc(r.key)}" d="${d}" fill="none" stroke="transparent" stroke-width="12"><title>${esc(r.from)}.${esc(r.fcol)} → ${esc(r.to)}.${esc(r.tcol)} (${r.card === '1:1' ? 'one to one' : 'many to one'}${r.auto !== false ? ', guessed' : ', added by you'})</title></path>`
+    const on = ERD.sel === r.key, lit = ERD.tsel && (r.from === ERD.tsel || r.to === ERD.tsel), chk = ERD.checks && ERD.checks[r.key], mk = on ? 'g' : chk ? { ok: 'o', warn: 'w', bad: 'r' }[chk.status] : 'b', col = { g: '#e6b94c', b: '#5b7fd6', w: '#e08a1e', r: '#d64545', o: '#2e9e6a' }[mk], cls = lit ? ' class="flow"' : ERD.tsel ? ' class="dim"' : '';
+    html += `<path${cls} d="${d}" fill="none" stroke="${col}" stroke-width="${on || lit ? 2.6 : 1.6}"${r.card === '1:1' ? '' : ` marker-start="url(#earr-${mk})"`}/><path class="hit" data-k="${esc(r.key)}" d="${d}" fill="none" stroke="transparent" stroke-width="12"><title>${esc(r.from)}.${esc(r.fcol)} → ${esc(r.to)}.${esc(r.tcol)} (${r.card === '1:1' ? 'one to one' : 'many to one'}${r.auto !== false ? ', guessed' : ', added by you'})</title></path>`
       + `<text x="${sx + ds * (r.card === '1:1' ? 9 : 22)}" y="${A.y - 5}" font-size="11" fill="${col}" text-anchor="middle">${r.card === '1:1' ? '1' : '∞'}</text><text x="${ex + de * 9}" y="${B.y - 5}" font-size="11" fill="${col}" text-anchor="middle">1</text>`;
   }
   svg.innerHTML = html;
@@ -1700,12 +2070,14 @@ function erdEdges(vis, rels) {
 function erdSelBar(rels) {
   document.querySelectorAll('.erow.hl').forEach(e => e.classList.remove('hl'));
   const r = rels.find(x => x.key === ERD.sel), bar = $('#erdsel'); if (!r) { ERD.sel = null; bar.style.display = 'none'; document.querySelectorAll('.ecard.hl').forEach(e => e.classList.remove('hl')); return; }
-  bar.style.display = 'flex'; $('#erdseltxt').innerHTML = `<b>${esc(r.from)}.${esc(r.fcol)}</b> → <b>${esc(r.to)}.${esc(r.tcol)}</b> · ${r.card === '1:1' ? 'one to one' : 'many to one'} · ${r.auto !== false ? 'guessed from the shared column name' : 'added by you'}`;
+  bar.style.display = 'flex'; $('#erdseltxt').innerHTML = `<b>${esc(r.from)}.${esc(r.fcol)}</b> → <b>${esc(r.to)}.${esc(r.tcol)}</b> · ${r.card === '1:1' ? 'one to one' : 'many to one'} · ${r.keyed ? (r.inherited ? 'carried over from the keys you defined on ' + esc(r.inherited) : 'from the keys you defined') : r.auto !== false ? 'guessed from the shared column name' : 'added by you'}`;
+  $('#erdselrm').style.display = $('#erdseledit').style.display = r.keyed ? 'none' : '';
+  const chk = ERD.checks && ERD.checks[r.key]; if (chk) $('#erdseltxt').innerHTML += ` · <b>${chk.status === 'ok' ? '✓' : chk.status === 'warn' ? '⚠' : '✗'}</b> ${esc(chk.notes.join(' '))}`;
   document.querySelectorAll('.ecard').forEach(e => e.classList.toggle('hl', e.dataset.t === r.from || e.dataset.t === r.to));
   for (const [t, c] of [[r.from, r.fcol], [r.to, r.tcol]]) { const row = document.querySelector(`.ecard[data-t="${CSS.escape(t)}"] .erow[data-c="${CSS.escape(c)}"]`); if (row) row.classList.add('hl'); }   // the key columns of the join
 }
 function erdSave() { clearTimeout(ERD.timer); ERD.timer = setTimeout(() => api('/api/erd', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ERD.state) }).catch(e => toast(e.message)), 300); }
-$('#erdlayers').querySelectorAll('.fc').forEach(c => c.onclick = () => { const l = c.dataset.l; ERD.layers.has(l) ? ERD.layers.delete(l) : ERD.layers.add(l); if (!ERD.layers.size) ERD.layers.add(l); localStorage.setItem('pq-erdl', JSON.stringify([...ERD.layers])); ERD.sel = null; drawErd(); });
+$('#erdlayers').querySelectorAll('.fc').forEach(c => c.onclick = () => { const l = c.dataset.l; ERD.layers.has(l) ? ERD.layers.delete(l) : ERD.layers.add(l); if (!ERD.layers.size) ERD.layers.add(l); localStorage.setItem('pq-erdl', JSON.stringify([...ERD.layers])); ERD.sel = null; drawErd(); if ($('#erddbt').style.display === 'flex') edLoad(); });
 $('#erdselx').onclick = () => { ERD.sel = null; drawErd(); };
 $('#erdscroll').onclick = e => { if (e.target.id === 'erdscroll' || e.target.id === 'erdgraph') { ERD.tsel = null; ERD.sel = null; drawErd(); } };
 $('#erdselrm').onclick = () => {
@@ -1746,11 +2118,207 @@ $('#ea_go').onclick = () => {
   const k = erdKey(r); ERD.state.hidden = ERD.state.hidden.filter(h => h !== k); if (!ERD.state.rels.some(x => erdKey(x) === k)) ERD.state.rels.push(r);
   $('#erdadd').style.display = 'none'; ERD.sel = k; erdSave(); drawErd();
 };
+// dbt YAML export
+async function edLoad() {
+  try {
+    const q = new URLSearchParams({ layers: [...ERD.layers].join(','), scope: $('#ed_scope').value, format: $('#ed_fmt').value });
+    const d = await (await api('/api/erd/dbt?' + q)).json(); $('#ed_text').value = d.yaml;
+    $('#ed_info').textContent = `${d.primary_keys} primary key${d.primary_keys === 1 ? '' : 's'}, ${d.relationships} relationship${d.relationships === 1 ? '' : 's'} · layers: ${[...ERD.layers].join(', ')}` + (d.primary_keys + d.relationships ? '' : ' · nothing to export yet. Define keys, or choose "Everything".');
+  } catch (e) { $('#ed_text').value = ''; toast(e.message); }
+}
+$('#erddbtb').onclick = () => { const p = $('#erddbt'); if (p.style.display === 'flex') p.style.display = 'none'; else { p.style.display = 'flex'; edLoad(); } };
+$('#ed_fmt').onchange = $('#ed_scope').onchange = edLoad; $('#ed_x').onclick = () => $('#erddbt').style.display = 'none';
+$('#ed_copy').onclick = async () => { try { await navigator.clipboard.writeText($('#ed_text').value); toast('dbt YAML copied'); } catch { $('#ed_text').select(); toast('Press Ctrl+C to copy'); } };
+$('#ed_dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('#ed_text').value], { type: 'text/yaml' })); a.download = 'lakeside_keys.yml'; a.click(); };
+// check: how well each relationship and key holds in the data
+async function erdRunCheck() {
+  const b = $('#erdcheckb'); b.disabled = true; b.textContent = 'Checking…';
+  try {
+    const d = await (await api('/api/erd/check')).json(); ERD.checks = {}; d.relationships.forEach(c => ERD.checks[c.key] = c); ERD.pkchecks = d.primary_keys;
+    const rank = { bad: 0, warn: 1, ok: 2 }, rels = [...d.relationships].sort((a, b) => rank[a.status] - rank[b.status]), pks = [...d.primary_keys].sort((a, b) => rank[a.status] - rank[b.status]);
+    const bad = rels.filter(c => c.status === 'bad').length + pks.filter(c => c.status === 'bad').length, warn = rels.filter(c => c.status === 'warn').length;
+    $('#erdcheck').innerHTML = `<div class="chh"><span><b>${bad || warn ? `${bad} problem${bad === 1 ? '' : 's'}, ${warn} to look at` : 'Everything checks out'}</b> <span class="msub">· ${rels.length} relationship${rels.length === 1 ? '' : 's'}, ${pks.length} primary key${pks.length === 1 ? '' : 's'} tested against all rows. Click one to find it on the diagram.</span></span><span class="chb"><button class="small" id="ch_rerun" title="Test again against the current data">Re-run</button><button class="small" id="ch_x" title="Hide this list (the line colours stay until you reload)">Close</button></span></div>`
+      + (rels.length ? '<h4>Relationships</h4>' : '') + rels.map(c => `<div class="ch" data-k="${esc(c.key)}"><span class="d ${c.status}"></span><span><b>${esc(c.from)}.${esc(c.fcol)} → ${esc(c.to)}.${esc(c.tcol)}</b> <span class="nt">${esc(c.notes.join(' '))}</span></span></div>`).join('')
+      + (pks.length ? '<h4>Primary keys</h4>' : '') + pks.map(c => `<div class="ch" data-t="${esc(c.table)}"><span class="d ${c.status}"></span><span><b>${esc(c.table)}.${esc(c.cols.join(', '))}</b> <span class="nt">${esc(c.notes.join(' '))}</span></span></div>`).join('');
+    $('#erdcheck').style.display = 'block'; $('#ch_x').onclick = () => $('#erdcheck').style.display = 'none'; $('#ch_rerun').onclick = erdRunCheck;
+    $('#erdcheck').querySelectorAll('.ch').forEach(el => el.onclick = () => { if (el.dataset.k) { ERD.tsel = null; ERD.sel = el.dataset.k; } else { ERD.sel = null; ERD.tsel = el.dataset.t; } drawErd(); });
+    drawErd();
+  } catch (e) { toast(e.message); }
+  b.disabled = false; b.textContent = '🩺 Check';
+}
+$('#erdcheckb').onclick = () => { const p = $('#erdcheck'); if (p.style.display === 'block') p.style.display = 'none'; else erdRunCheck(); };    // open runs the test, a second click hides it
+// keys: the user says which columns are primary / foreign keys (like dbt entities); they win over the guess from column names
+function ekRender() {
+  const keys = ERD.state.keys || [], names = new Set(ERD.data.tables.map(t => t.id.toLowerCase()));
+  $('#ek_list').innerHTML = keys.length ? keys.map((k, i) => `<span class="kc ${k.type}${names.has(k.table.toLowerCase()) ? '' : ' off'}" title="${names.has(k.table.toLowerCase()) ? '' : 'No table with this name is loaded'}">${k.type === 'primary' ? 'PK' : 'FK'} <b>${esc(k.table)}.${esc(k.col)}</b>${k.entity ? ' · ' + esc(k.entity) : ''}${k.to ? ' → ' + esc(k.to) + (k.field ? '.' + esc(k.field) : '') : ''}<span class="x" data-i="${i}" title="Remove">✕</span></span>`).join('')
+    : '<span class="msub">No keys defined: the app guesses them from column names. Set one here, or import dbt YAML.</span>';
+  const inh = ERD.state.inherited || [];
+  if (inh.length) $('#ek_list').insertAdjacentHTML('beforeend', `<details class="kinh"><summary>${inh.length} carried over to models built from these tables</summary>${inh.map(k => `<span class="kc ${k.type}" title="Carried over from ${esc(k.inherited)}">${k.type === 'primary' ? 'PK' : 'FK'} <b>${esc(k.table)}.${esc(k.col)}</b> ← ${esc(k.inherited)}</span>`).join(' ')}</details>`);
+  $('#ek_list').querySelectorAll('.x').forEach(x => x.onclick = () => ekSave(keys.filter((_, i) => i !== +x.dataset.i)));
+}
+async function ekSave(keys) {
+  try { await api('/api/erd/keys', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keys }) }); } catch (e) { return toast(e.message); }
+  await loadErd(); ekRender();
+}
+function ekForm() {
+  const opts = ERD.data.tables.map(t => `<option>${esc(t.id)}</option>`).join(''); $('#ek_t').innerHTML = opts; $('#ek_rt').innerHTML = '<option value="">match by entity or name</option>' + opts;
+  const sync = () => { erdFillCols($('#ek_t'), $('#ek_c')); erdFillCols($('#ek_rt'), $('#ek_rc')); $('#ek_rc').style.display = $('#ek_rt').value ? '' : 'none'; $('#ek_refw').style.display = $('#ek_ty').value === 'foreign' ? '' : 'none'; };
+  $('#ek_t').onchange = $('#ek_rt').onchange = sync; $('#ek_ty').onchange = () => { $('#ek_refw').style.display = $('#ek_ty').value === 'foreign' ? '' : 'none'; }; sync();
+  $('#erdkeys').style.display = 'flex'; ekRender();
+}
+$('#erdkeysb').onclick = () => { if ($('#erdkeys').style.display === 'flex') $('#erdkeys').style.display = 'none'; else ekForm(); };
+$('#ek_x').onclick = () => $('#erdkeys').style.display = 'none';
+$('#ek_add').onclick = () => {
+  const k = { table: $('#ek_t').value, col: $('#ek_c').value, type: $('#ek_ty').value, entity: $('#ek_e').value.trim(), to: '', field: '' };
+  if (!k.table || !k.col) return toast('Pick a table and a column');
+  if (k.type === 'foreign' && $('#ek_rt').value && $('#ek_rt').value) { k.to = $('#ek_rt').value; k.field = $('#ek_rc').value; }
+  ekSave([...(ERD.state.keys || []).filter(o => !(o.table === k.table && o.col === k.col && o.type === k.type)), k]); $('#ek_e').value = '';
+};
+$('#ek_imbtn').onclick = async () => {
+  const yaml = $('#ek_yaml').value.trim(); if (!yaml) return toast('Paste some dbt YAML first');
+  try {
+    const d = await (await api('/api/erd/keys/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yaml }) })).json();
+    toast(`Imported ${d.added} key${d.added === 1 ? '' : 's'}` + (d.skipped.length ? `; skipped ${d.skipped.length} for tables or columns that are not loaded (${d.skipped.slice(0, 3).join(', ')}${d.skipped.length > 3 ? '…' : ''})` : ''));
+    $('#ek_yaml').value = ''; await loadErd(); ekRender();
+  } catch (e) { toast(e.message); }
+};
 // ---------- /erd
+
+// ---------- docs (descriptions of tables and columns; AI drafts wait for approval; approved text goes to the assistant)
+const DOCS = { data: null, layers: new Set(JSON.parse(localStorage.getItem('pq-docl') || '["gold"]')), table: localStorage.getItem('pq-doct') || '' };
+async function loadDocs(keep) {
+  try { DOCS.sem = await (await api('/api/semantic')).json(); } catch { DOCS.sem = { measures: [], names: {} }; }
+  try { DOCS.data = await (await api('/api/docs')).json(); } catch (e) { $('#dc_body').innerHTML = `<div class="loading">${esc(e.message)}</div>`; return; }
+  const have = new Set(DOCS.data.tables.map(t => t.layer)); if (![...DOCS.layers].some(l => have.has(l))) DOCS.layers = new Set([have.has('gold') ? 'gold' : have.has('silver') ? 'silver' : 'bronze']);
+  drawDocs(keep);
+}
+// column widths of the grid: drag the edge of a header to resize; remembered between visits
+const DC_DEF = { col: 190, desc: 460, bn: 210, syn: 210, st: 150 };
+function DCW() { try { return { ...DC_DEF, ...JSON.parse(localStorage.getItem('pq-docw') || '{}') }; } catch { return { ...DC_DEF }; } }
+function dcCols(gold) { return gold ? ['col', 'desc', 'bn', 'syn', 'st'] : ['col', 'desc', 'st']; }
+function dcGrow() { document.querySelectorAll('#dc_body textarea.cd').forEach(el => { el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight + 2, 32) + 'px'; el.oninput = () => { el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight + 2, 32) + 'px'; }; }); }
+function dcFit() { const tb = $('#dc_tbl'); if (tb) tb.style.width = [...tb.querySelectorAll('col')].reduce((n, c) => n + parseInt(c.style.width), 0) + 'px'; }
+function dcResizers() {
+  dcFit();
+  document.querySelectorAll('#dc_tbl th .rz').forEach((h, i) => { h.onmousedown = e => {
+    e.preventDefault(); const col = $('#dc_tbl').querySelectorAll('col')[i], x0 = e.clientX, w0 = parseInt(col.style.width); h.classList.add('on');
+    const mv = ev => { col.style.width = Math.max(90, w0 + ev.clientX - x0) + 'px'; dcFit(); };
+    const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); h.classList.remove('on');
+      const w = DCW(); w[col.dataset.k] = parseInt(col.style.width); localStorage.setItem('pq-docw', JSON.stringify(w)); dcGrow(); };
+    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up); };
+    h.ondblclick = () => { const col = $('#dc_tbl').querySelectorAll('col')[i], w = DCW(); delete w[col.dataset.k]; localStorage.setItem('pq-docw', JSON.stringify(w)); col.style.width = DC_DEF[col.dataset.k] + 'px'; dcFit(); dcGrow(); };
+  });
+}
+function docsVisible() { return (DOCS.data ? DOCS.data.tables : []).filter(t => DOCS.layers.has(t.layer)); }
+function drawDocs(keep) {
+  $('#dc_layers').querySelectorAll('.fc').forEach(c => c.classList.toggle('on', DOCS.layers.has(c.dataset.l)));
+  const vis = docsVisible(), sel = $('#dc_table'); if (!vis.some(t => t.id === DOCS.table)) DOCS.table = vis[0] ? vis[0].id : '';
+  sel.innerHTML = vis.map(t => { const d = t.columns.filter(c => c.status === 'approved' || c.status === 'inherited').length, dr = t.columns.filter(c => c.status === 'draft').length;
+    return `<option value="${esc(t.id)}">${esc(t.id)} · ${d}/${t.columns.length}${dr ? ' · ' + dr + ' draft' : ''}</option>`; }).join(''); sel.value = DOCS.table;
+  const D = DOCS.data; $('#dc_count').textContent = D ? `${D.documented} of ${D.columns} columns documented${D.drafts ? ' · ' + D.drafts + ' draft' + (D.drafts === 1 ? '' : 's') + ' to review' : ''}` : '';
+  const t = vis.find(x => x.id === DOCS.table), box = $('#dc_body');
+  if (!t) { box.innerHTML = '<div class="loading">No tables in the selected layers.</div>'; return; }
+  const gold = t.layer === 'gold', nmap = ((DOCS.sem || {}).names || {})[t.id] || {};
+  const dtxt = t.desc ? t.desc.text : '', dst = t.desc ? t.desc.status : 'none', lab = { approved: '✓ approved', draft: 'draft: review', inherited: '↧ carried down', none: 'not described' };
+  // Saving one field redraws the grid, and that used to swallow the click on the next field (its focus went with the old element): keep focus, caret and any open measure form across the redraw
+  const ae = document.activeElement, fk = ae && box.contains(ae) ? { id: ae.id, c: ae.dataset.c, n: ae.dataset.n, row: ae.closest('tr') ? ae.closest('tr').dataset.i : null, a: ae.selectionStart, b: ae.selectionEnd, inForm: !!ae.closest('#ms_form') } : null;
+  const keepForm = $('#ms_form') && $('#ms_form').firstElementChild;
+  box.innerHTML = `<div class="tdesc"><label>What this ${t.kind === 'model' ? 'model' : 'table'} is <span class="dst ${dst}">${dst === 'none' ? 'not described' : dst === 'draft' ? 'draft: review' : '✓ approved'}</span></label>
+      <textarea class="dd ${dst === 'draft' ? 'draft' : ''}" id="dc_tdesc" placeholder="One row is… Used for…">${esc(dtxt)}</textarea></div>
+    <div id="dc_meas"></div><table id="dc_tbl"><colgroup>${dcCols(gold).map(k => `<col data-k="${k}" style="width:${DCW()[k]}px">`).join('')}</colgroup><thead><tr><th>Column<i class="rz"></i></th><th>Description<i class="rz"></i></th>${gold ? '<th>Business name<i class="rz"></i></th><th>Also called<i class="rz"></i></th>' : ''}<th>Status</th></tr></thead><tbody>${t.columns.map((c, i) => `<tr data-i="${i}"><td class="cn">${esc(c.name)}<small>${esc(c.type)}</small></td>
+      <td><textarea class="dd cd ${c.status}" rows="1" data-c="${esc(c.name)}" placeholder="What this column holds…">${esc(c.text)}</textarea></td>${gold ? (() => { const e = nmap[c.name] || {}, k = e.status === 'draft' ? 'draft' : ''; return `<td><input class="dd nm ${k}" data-n="l" value="${esc(e.label || '')}" placeholder="e.g. Customer lifetime value"></td><td><input class="dd nm ${k}" data-n="s" value="${esc((e.syn || []).join(', '))}" placeholder="LTV, lifetime spend"></td>`; })() : ''}
+      <td class="st"><span class="dst ${c.status}" title="${esc(c.status === 'inherited' ? 'Carried from ' + c.from + '. Type here to write your own.' : c.status === 'draft' ? 'Drafted by the model. Edit it, or approve it.' : '')}">${lab[c.status]}</span>${c.status === 'inherited' ? `<small style="display:block;color:var(--mute)">from ${esc(c.from)}</small>` : ''}${c.status === 'draft' ? ' <a class="dc_ok" style="cursor:pointer;color:var(--accent)">approve</a>' : ''}</td></tr>`).join('')}</tbody></table>`;
+  const save = async (col, el, orig) => { if (el.value.trim() === orig.trim()) return; try { await api('/api/docs/set', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ table: t.id, column: col, text: el.value }) }); } catch (e) { return toast(e.message); } await loadDocs(); };
+  $('#dc_tdesc').onchange = e => save(null, e.target, dtxt);
+  box.querySelectorAll('textarea.cd').forEach((el, i) => { const c = t.columns[i]; el.onchange = () => save(c.name, el, c.status === 'inherited' ? c.text : c.text); });
+  box.querySelectorAll('.dc_ok').forEach(a => a.onclick = async () => { const c = t.columns[+a.closest('tr').dataset.i]; try { await api('/api/docs/approve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ table: t.id, columns: [c.name], desc: false }) }); } catch (e) { return toast(e.message); } await loadDocs(); });
+  if (gold) {
+    box.querySelectorAll('tbody tr').forEach(tr => { const c = t.columns[+tr.dataset.i], l = tr.querySelector('[data-n=l]'), sy = tr.querySelector('[data-n=s]');
+      const go = async () => { try { await api('/api/semantic/name', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ table: t.id, column: c.name, label: l.value, syn: sy.value }) }); } catch (e) { return toast(e.message); } await loadDocs(); };
+      l.onchange = go; sy.onchange = go; });
+    drawMeasures(t);
+  }
+  $('#dc_sem').style.display = gold ? '' : 'none';
+  const semDraft = gold && (((DOCS.sem || {}).measures || []).some(m => m.table === t.id && m.status === 'draft') || Object.values(nmap).some(e => e.status === 'draft'));
+  dcGrow(); dcResizers();
+  if (keepForm && $('#ms_form')) $('#ms_form').appendChild(keepForm);
+  if (fk) {
+    const el = fk.inForm ? ae : fk.id === 'dc_tdesc' ? $('#dc_tdesc') : fk.c ? [...box.querySelectorAll('textarea.cd')].find(x => x.dataset.c === fk.c)
+      : fk.n ? (box.querySelector(`tr[data-i="${fk.row}"] [data-n="${fk.n}"]`)) : null;
+    if (el && el.isConnected) { el.focus({ preventScroll: true }); try { el.setSelectionRange(fk.a, fk.b); } catch { } }
+  }
+  $('#dc_approve').disabled = !(t.columns.some(c => c.status === 'draft') || (t.desc && t.desc.status === 'draft') || semDraft);
+}
+$('#dc_layers').querySelectorAll('.fc').forEach(c => c.onclick = () => { const l = c.dataset.l; DOCS.layers.has(l) ? DOCS.layers.delete(l) : DOCS.layers.add(l); if (!DOCS.layers.size) DOCS.layers.add(l); localStorage.setItem('pq-docl', JSON.stringify([...DOCS.layers])); drawDocs(); });
+$('#dc_table').onchange = () => { DOCS.table = $('#dc_table').value; localStorage.setItem('pq-doct', DOCS.table); drawDocs(); };
+$('#dc_approve').onclick = async () => {
+  const H = { 'Content-Type': 'application/json' }, t = (DOCS.data.tables.find(x => x.id === DOCS.table) || {});
+  try { const d = await (await api('/api/docs/approve', { method: 'POST', headers: H, body: JSON.stringify({ table: DOCS.table }) })).json(); let n = d.approved, extra = '';
+    if (t.layer === 'gold') { const m = await (await api('/api/semantic/approve', { method: 'POST', headers: H, body: JSON.stringify({ table: DOCS.table }) })).json(); n += m.measures + m.names; if (m.failed.length) extra = `. ${m.failed.length} measure${m.failed.length === 1 ? '' : 's'} no longer run and stayed a draft: ${m.failed[0]}`; }
+    toast(`Approved ${n} item${n === 1 ? '' : 's'}${extra}`); } catch (e) { toast(e.message); } loadDocs(); };
+$('#dc_sem').onclick = async () => {
+  const b = $('#dc_sem'), t = DOCS.table; if (!t) return; b.disabled = true; b.textContent = '✨ Thinking…'; toast('The model is proposing measures and business names, and each measure is test-run.');
+  try { const d = await (await api('/api/semantic/draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ table: t }) })).json();
+    toast(`Proposed ${d.measures} measure${d.measures === 1 ? '' : 's'} and ${d.names} business name${d.names === 1 ? '' : 's'}` + (d.dropped.length ? `; dropped ${d.dropped.length} that did not run (${d.dropped.slice(0, 2).join(', ')})` : '') + '. Review them, then approve.'); } catch (e) { toast(e.message); }
+  b.disabled = false; b.textContent = '✨ Suggest measures'; loadDocs();
+};
+function drawMeasures(t) {
+  const host = $('#dc_meas'); if (!host) return;
+  const ms = ((DOCS.sem || {}).measures || []).filter(m => m.table === t.id), H = { 'Content-Type': 'application/json' };
+  host.innerHTML = `<div class="mhead"><b>Measures</b><span class="msub">Named calculations the assistant uses exactly as written, so "revenue" means the same number every time.</span><span class="sp"></span><button class="small" id="ms_add">+ Add measure</button></div><div id="ms_form"></div>
+    ${ms.length ? ms.map(m => `<div class="mcard ${m.status}" data-id="${esc(m.id)}"><div class="mtop"><b>${esc(m.name)}</b>${m.syn.length ? `<span class="msub">also: ${esc(m.syn.join(', '))}</span>` : ''}<span class="dst ${m.status}">${m.status === 'draft' ? 'draft: review' : '✓ approved'}</span><span class="sp"></span><span class="mval msub"></span><a class="ms_test">test</a><a class="ms_edit">edit</a><a class="ms_del">delete</a></div>
+      <code>${esc(m.expr)}${m.filter ? ' WHERE ' + esc(m.filter) : ''}</code>${m.desc ? `<div class="msub">${esc(m.desc)}</div>` : ''}</div>`).join('') : '<div class="msub" style="padding:6px 0">No measures yet. Add one, or let the model suggest some.</div>'}`;
+  const form = (m) => {
+    $('#ms_form').innerHTML = `<div class="mform"><div class="krow"><input class="dd" id="mf_name" placeholder="Name, e.g. Revenue" value="${esc(m ? m.name : '')}"><input class="dd" id="mf_syn" placeholder="Also called: sales, turnover" value="${esc(m ? m.syn.join(', ') : '')}"></div>
+      <input class="dd" id="mf_expr" placeholder='Expression, e.g. SUM("amount")' value="${esc(m ? m.expr : '')}"><input class="dd" id="mf_filter" placeholder="Only rows where… (optional), e.g. status = 'completed'" value="${esc(m ? m.filter : '')}"><input class="dd" id="mf_desc" placeholder="What it means (optional)" value="${esc(m ? m.desc : '')}">
+      <div class="krow"><button class="small primary" id="mf_save">Save</button><button class="small" id="mf_test">Test</button><button class="small" id="mf_x">Cancel</button><span class="msub" id="mf_out"></span></div></div>`;
+    const body = () => ({ table: t.id, id: m ? m.id : null, name: $('#mf_name').value, expr: $('#mf_expr').value, filter: $('#mf_filter').value, desc: $('#mf_desc').value, syn: $('#mf_syn').value });
+    $('#mf_x').onclick = () => $('#ms_form').innerHTML = '';
+    $('#ms_form').firstElementChild.onkeydown = e => { if (e.key === 'Escape') $('#ms_form').innerHTML = ''; };
+    $('#mf_test').onclick = async () => { const b = body(); try { const r = await (await api('/api/semantic/check', { method: 'POST', headers: H, body: JSON.stringify(b) })).json(); $('#mf_out').textContent = r.ok ? 'Result: ' + fmtVal(r.value) : '✗ ' + r.error; } catch (e) { $('#mf_out').textContent = e.message; } };
+    $('#mf_save').onclick = async () => { try { const r = await (await api('/api/semantic/measure', { method: 'PUT', headers: H, body: JSON.stringify(body()) })).json(); toast('Saved. Result: ' + fmtVal(r.value)); $('#ms_form').innerHTML = ''; await loadDocs(); } catch (e) { $('#mf_out').textContent = '✗ ' + e.message; } };
+  };
+  $('#ms_add').onclick = () => { if ($('#ms_form').firstElementChild) $('#ms_form').innerHTML = ''; else form(null); };   // the button opens and closes the form
+  host.querySelectorAll('.mcard').forEach(card => { const m = ms.find(x => x.id === card.dataset.id);
+    card.querySelector('.ms_edit').onclick = () => form(m);
+    card.querySelector('.ms_del').onclick = async () => { if (!confirm(`Delete the measure "${m.name}"?`)) return; try { await api(`/api/semantic/measure/${encodeURIComponent(t.id)}/${encodeURIComponent(m.id)}`, { method: 'DELETE' }); } catch (e) { return toast(e.message); } loadDocs(); };
+    card.querySelector('.ms_test').onclick = async () => { const out = card.querySelector('.mval'); out.textContent = '…'; try { const r = await (await api('/api/semantic/check', { method: 'POST', headers: H, body: JSON.stringify({ table: t.id, expr: m.expr, filter: m.filter }) })).json(); out.textContent = r.ok ? '= ' + fmtVal(r.value) : '✗ ' + r.error; } catch (e) { out.textContent = e.message; } }; });
+}
+function fmtVal(v) { return typeof v === 'number' ? v.toLocaleString(undefined, { maximumFractionDigits: 4 }) : String(v); }
+$('#dc_draft').onclick = async () => {
+  const b = $('#dc_draft'), t = DOCS.table; if (!t) return; b.disabled = true; b.textContent = '✨ Drafting…'; toast('The model is drafting. A table with many columns takes a minute.');
+  try { const d = await (await api('/api/docs/draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ table: t }) })).json(); toast(d.note || `Drafted ${d.drafted} description${d.drafted === 1 ? '' : 's'}. Review them, then approve.`); } catch (e) { toast(e.message); }
+  b.disabled = false; b.textContent = '✨ Draft with AI'; loadDocs();
+};
+function docsPanel(html) { const p = $('#dc_panel'); p.innerHTML = html; p.style.display = html ? 'flex' : 'none'; }
+$('#dc_imp').onclick = () => {
+  if ($('#dc_panel').dataset.k === 'imp' && $('#dc_panel').style.display === 'flex') { $('#dc_panel').dataset.k = ''; return docsPanel(''); }
+  docsPanel(`<div class="krow"><b>Import dbt YAML</b><span class="msub">Reads <code>description</code> on models, source tables and columns. Descriptions you already approved stay unless you tick overwrite.</span></div><textarea id="dci_text" spellcheck="false" placeholder="models:&#10;  - name: orders&#10;    description: One row per order.&#10;    columns:&#10;      - name: customer_id&#10;        description: The customer who placed the order."></textarea>
+    <div class="krow"><button class="small primary" id="dci_go">Import</button><label><input type="checkbox" id="dci_ow"> overwrite approved descriptions</label><button class="small" id="dci_x">Close</button></div>`);
+  $('#dc_panel').dataset.k = 'imp'; $('#dci_x').onclick = () => { $('#dc_panel').dataset.k = ''; docsPanel(''); };
+  $('#dci_go').onclick = async () => {
+    const yaml = $('#dci_text').value.trim(); if (!yaml) return toast('Paste some dbt YAML first');
+    try { const d = await (await api('/api/docs/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yaml, overwrite: $('#dci_ow').checked }) })).json();
+      toast(`Imported ${d.written} description${d.written === 1 ? '' : 's'}` + (d.kept ? `; kept ${d.kept} you had approved` : '') + (d.skipped.length ? `; skipped ${d.skipped.length} for tables or columns that are not loaded (${d.skipped.slice(0, 3).join(', ')}${d.skipped.length > 3 ? '…' : ''})` : ''));
+      $('#dc_panel').dataset.k = ''; docsPanel(''); loadDocs(); } catch (e) { toast(e.message); }
+  };
+};
+$('#dc_exp').onclick = async () => {
+  if ($('#dc_panel').dataset.k === 'exp' && $('#dc_panel').style.display === 'flex') { $('#dc_panel').dataset.k = ''; return docsPanel(''); }
+  docsPanel(`<div class="krow"><b>Export dbt YAML</b><label><input type="checkbox" id="dce_keys" checked> include the keys and tests from the ERD</label><span class="msub" id="dce_info"></span><span style="flex:1"></span><button class="small primary" id="dce_copy">Copy</button><button class="small" id="dce_dl">Download</button><button class="small" id="dce_x">Close</button></div><textarea id="dce_text" readonly spellcheck="false"></textarea>`);
+  $('#dc_panel').dataset.k = 'exp';
+  const load = async () => { try { const q = new URLSearchParams({ layers: [...DOCS.layers].join(','), with_keys: $('#dce_keys').checked }); const d = await (await api('/api/docs/dbt?' + q)).json(); $('#dce_text').value = d.yaml;
+    $('#dce_info').textContent = `${d.tables} table${d.tables === 1 ? '' : 's'}, ${d.columns} described column${d.columns === 1 ? '' : 's'} · layers: ${[...DOCS.layers].join(', ')} · approved text only` + (d.tables ? '' : ' · nothing approved yet'); } catch (e) { toast(e.message); } };
+  $('#dce_keys').onchange = load; load();
+  $('#dce_x').onclick = () => { $('#dc_panel').dataset.k = ''; docsPanel(''); };
+  $('#dce_copy').onclick = async () => { try { await navigator.clipboard.writeText($('#dce_text').value); toast('dbt YAML copied'); } catch { $('#dce_text').select(); toast('Press Ctrl+C to copy'); } };
+  $('#dce_dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('#dce_text').value], { type: 'text/yaml' })); a.download = 'lakeside_docs.yml'; a.click(); };
+};
+// ---------- /docs
 
 const chatHistory = []; let chatCtl = null;
 function setMode(m) {
-  document.querySelector('main').classList.toggle('chat', m === 'ask'); document.querySelector('main').classList.toggle('dash', m === 'dash'); document.querySelector('main').classList.toggle('models', m === 'models'); document.querySelector('main').classList.toggle('runs', m === 'runs'); document.querySelector('main').classList.toggle('erd', m === 'erd');
+  document.querySelector('main').classList.toggle('chat', m === 'ask'); document.querySelector('main').classList.toggle('dash', m === 'dash'); document.querySelector('main').classList.toggle('models', m === 'models'); document.querySelector('main').classList.toggle('runs', m === 'runs'); document.querySelector('main').classList.toggle('erd', m === 'erd'); document.querySelector('main').classList.toggle('docs', m === 'docs');
   document.querySelectorAll('.mode').forEach(x => x.classList.toggle('on', x.dataset.m === m));
   try { localStorage.setItem('mode', m); } catch {}
   if (m === 'ask') $('#cq').focus();
@@ -1758,6 +2326,7 @@ function setMode(m) {
   if (m === 'models') loadModels();
   if (m === 'runs') loadRuns();
   if (m === 'erd') loadErd();
+  if (m === 'docs') loadDocs();
 }
 document.querySelectorAll('.mode').forEach(x => x.onclick = () => setMode(x.dataset.m));
 $('#cfg2').onclick = () => openSettings();
@@ -1878,6 +2447,49 @@ function answerEl(text, ctx) {
   const foot = document.createElement('div'); foot.className = 'a-afoot'; foot.textContent = `${ctx.model || ''} · ${ctx.secs}s`; main.appendChild(foot);
   return card;
 }
+// trust: which joins an answer used (linked to the ERD), and a "was this right?" button that saves good question and SQL pairs
+async function erdOpenJoin(j) {
+  setMode('erd'); await loadErd();
+  j.layers.forEach(l => ERD.layers.add(l)); localStorage.setItem('pq-erdl', JSON.stringify([...ERD.layers]));
+  ERD.tsel = null; ERD.sel = j.key || null; drawErd();
+  if (!j.key) {        // not in the ERD: open the new-relationship form with this join filled in
+    erdForm(null); $('#ea_ft').value = j.from; $('#ea_tt').value = j.to; $('#ea_ft').onchange(); $('#ea_fc').value = j.fcol; $('#ea_tc').value = j.tcol;      // tables first: changing one refills both column lists
+    toast('Not in your ERD yet. Check the two sides, then Add.');
+  }
+}
+async function showJoins(sqls, host) {
+  let js = []; try { js = (await (await api('/api/ask/joins', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sqls }) })).json()).joins; } catch { return; }
+  if (!js.length) return;
+  const tip = { defined: 'In your ERD, as you defined it. Click to show it.', guessed: 'Only guessed from column names. Click to see it in the ERD.', none: 'Not in your ERD. Click to add it as a relationship.' }, ic = { defined: '✓', guessed: '≈', none: '⚠' };
+  const row = document.createElement('div'); row.className = 'joinsrow';
+  row.innerHTML = '<span>Joins used</span>' + js.map((j, i) => `<span class="jchip ${j.status}" data-i="${i}" title="${esc(tip[j.status] + (j.inherited ? ' Carried over from ' + j.inherited + '.' : ''))}">${ic[j.status]} ${esc(j.from)}.${esc(j.fcol)} = ${esc(j.to)}.${esc(j.tcol)}</span>`).join('');
+  row.querySelectorAll('.jchip').forEach(c => c.onclick = () => erdOpenJoin(js[+c.dataset.i]));
+  host.prepend(row);
+}
+function feedbackRow(final, q, host) {
+  const sql = final.queries[final.queries.length - 1]; if (!sql) return;
+  const row = document.createElement('div'); row.className = 'fbrow'; let id = null;
+  const ask = () => { row.innerHTML = '<span>Was this answer right?</span><button class="small" data-v="y">👍 Yes, remember it</button><button class="small" data-v="n">👎 No</button>';
+    row.querySelector('[data-v=y]').onclick = async () => {
+      try { id = (await (await api('/api/examples', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q, sql }) })).json()).id; } catch (e) { return toast(e.message); }
+      row.innerHTML = '✓ Saved. The assistant will reuse this for similar questions. <a data-a="undo">Undo</a> · <a data-a="list">See saved examples</a>';
+      row.querySelector('[data-a=undo]').onclick = async () => { try { await api('/api/examples/' + id, { method: 'DELETE' }); } catch {} ask(); };
+      row.querySelector('[data-a=list]').onclick = openExamples;
+    };
+    row.querySelector('[data-v=n]').onclick = () => { row.textContent = 'Thanks. Not saved. Rephrase the question, or edit the query in the SQL editor.'; };
+  };
+  ask(); host.appendChild(row);
+}
+async function openExamples() {
+  let ex = []; try { ex = (await (await api('/api/examples')).json()).examples; } catch (e) { return toast(e.message); }
+  const box = $('#exmbody'), d = $('#exmdlg');
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Saved examples</h3><button class="small" id="exmx">Close</button></div><div class="msub" style="margin-top:4px">Questions you marked as right. The assistant sees the most similar ones when you ask something new. Examples that read a table you removed are skipped.</div>`
+    + (ex.length ? ex.map(e => `<div class="exi"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(e.question)}</b><button class="small" data-id="${esc(e.id)}">Delete</button></div><pre>${esc(e.sql)}</pre></div>`).join('') : '<p style="color:var(--mute)">Nothing saved yet. After an answer, click “Yes, remember it”.</p>');
+  box.querySelector('#exmx').onclick = () => d.close();
+  box.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => { try { await api('/api/examples/' + b.dataset.id, { method: 'DELETE' }); } catch (e) { return toast(e.message); } openExamples(); });
+  if (!d.open) d.showModal();
+}
+$('#cexb').onclick = openExamples;
 // queries and the chart move into a side panel next to the answer (EDA sections stay inline)
 function evidencePanel(card, steps, slot) {
   const qs = [...steps.querySelectorAll(':scope > .step')], hasChart = slot.querySelector('.cchart');
@@ -1967,6 +2579,7 @@ async function chatSend(replay) {
     evidencePanel(acard, steps, slot);
     chatHistory.push({ q, a: final.text, sqls: final.queries || [] });
     const after = a.querySelector('.after');
+    if (final.queries && final.queries.length && !final.dash) { showJoins(final.queries, after); feedbackRow(final, q, after); }
     if (ver && ver.checked !== undefined) after.appendChild(verifyEl(ver));
     if (final.save) {
       if (final.save.ask) saveCard(final.save, after);
@@ -2252,6 +2865,7 @@ $('#tsave').onclick = async () => {
 
 loadTables().then(renderWelcome);
 setMode('sql');   // the SQL editor is always the start page
+fetch('/api/version').then(r => r.json()).then(v => { $('#ver').textContent = 'Lakeside ' + (/^\d/.test(v.version) ? 'v' : '') + v.version + (v.desktop ? '' : ' · web'); }).catch(() => { });
 </script>
 </body>
 </html>

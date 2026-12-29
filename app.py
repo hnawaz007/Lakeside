@@ -29,7 +29,10 @@ import charts
 import dash
 import eda
 import engine
+import docs
 import erd
+import semantic
+import trust
 import execlog
 import lineage
 import llm
@@ -437,32 +440,682 @@ def _table_cols(name: str) -> dict[str, str]:
 
 
 ERD = erd.Store(DATA_DIR / "erd.json")
+EXAMPLES = trust.Examples(DATA_DIR / "examples.json")
+DOCS = docs.Store(DATA_DIR / "docs.json")
+SEM = semantic.Store(DATA_DIR / "semantic.json")
+
+
+def _lineage_fn(st: dict, graph: dict):
+    """A function model -> column lineage that works each model out once. Callers hold the lock."""
+    memo: dict[str, dict] = {}
+
+    def lin(m: str) -> dict:
+        if m not in st:
+            return {}
+        if m not in memo:
+            try:
+                memo[m] = _model_lineage(m, st, graph)
+            except Exception:
+                memo[m] = {}
+        return memo[m]
+    return lin
+
+
+def _erd_compute():
+    """Every table's columns, its layer, the relationships between them and the user's keys. Callers hold the lock."""
+    st = MODELS.state()
+    graph = model_graph(st)
+    cols = {n: _table_cols(n) for n in ctx.tables()}
+    cols = {n: c for n, c in cols.items() if c}
+    layer = {n: (st[n]["layer"] if n in st else schema_of(n)) for n in cols}
+    # a model and the table it is built from in a lower layer are the same data, not a relationship; models reading each other in one layer are
+    skip = {frozenset((m, d)) for m, ds in graph.items() for d in ds if layer.get(m) != layer.get(d)}
+    state = ERD.load()
+    uk = erd.norm_keys(state["keys"], cols)
+    inh: list[dict] = []
+    if uk:           # keys the user set carry to the models built from those tables
+        rank = {"bronze": 0, "silver": 1, "gold": 2}
+        lin = _lineage_fn(st, graph)
+
+        def unique(m: str, c: str) -> bool:
+            try:
+                tot, dist = ctx.execute(f'SELECT COUNT(*) AS t, COUNT(DISTINCT "{c}") AS d FROM "{m}"').collect().row(0)
+                return bool(tot) and tot == dist
+            except Exception:
+                return False
+        inh = erd.inherit(uk, cols, lin, unique, {n: rank.get(layer[n], 0) for n in cols})
+    keys = state["keys"] + inh
+    rels, info = erd.detect(ctx, cols, skip, keys, layer)
+    state["inherited"] = inh
+    return st, cols, layer, state, rels, info
+
+
+def relations_text(only: set[str] | None = None) -> str:
+    """What the user defined in the ERD, as text for the assistant: relationships from their keys or added by hand, and the primary keys they set.
+    Guessed relationships are left out: the assistant works those joins out itself. Limited to `only` when given."""
+    try:
+        with lock:
+            st, cols, layer, state, rels, info = _erd_compute()
+    except Exception:
+        return ""
+    seen, lines = set(), []
+    for r in rels + state["rels"]:
+        k = erd.key(r)
+        if k in seen or r.get("auto") is not False or r["from"] not in cols or r["to"] not in cols:
+            continue                                      # a guess, or a table that is gone
+        seen.add(k)
+        if only is not None and (r["from"] not in only or r["to"] not in only):
+            continue
+        how = "one to one" if r["card"] == "1:1" else "many rows of the first table to one row of the second"
+        lines.append(f'- "{r["from"]}"."{r["fcol"]}" = "{r["to"]}"."{r["tcol"]}"   ({how})')
+    upk: dict[str, list[str]] = {}
+    for k in erd.norm_keys(state["keys"] + state["inherited"], cols):
+        if k["type"] == "primary" and (only is None or k["table"] in only):
+            upk.setdefault(k["table"], []).append(k["col"])
+    if not lines and not upk:
+        return ""
+    pks = [f'- "{n}": ' + ", ".join(f'"{c}"' for c in cs) for n, cs in upk.items()]
+    return (("RELATIONSHIPS defined by the user (join these tables on exactly these columns; for any other pair of tables, work out the join yourself)\n" + "\n".join(lines[:60])) if lines else "") \
+        + (("\n\n" if lines else "") + "PRIMARY KEYS defined by the user (every value appears once)\n" + "\n".join(pks[:60]) if pks else "")
 
 
 @app.get("/api/erd")
 def erd_graph():
     """Tables with their columns and the relationships between them: guessed from shared key columns, plus the user's own edits."""
     with lock:
+        st, cols, layer, state, rels, info = _erd_compute()
+        uk = erd.norm_keys(state["keys"], cols)
+        mine = {(k["table"], k["col"]) for k in uk}
+        inh = {(k["table"], k["col"]): k["inherited"] for k in state["inherited"]}
+        fks = {(r["from"], r["fcol"]) for r in rels + state["rels"]} | {(k["table"], k["col"]) for k in uk if k["type"] == "foreign"}
+        tables = [{"id": n, "layer": layer[n], "kind": "model" if n in st else "source", "rows": info[n]["rows"],
+                   "columns": [{"name": c, "type": t, "pk": c in info[n]["pk"], "fk": (n, c) in fks, "user": (n, c) in mine, "inh": inh.get((n, c), "")} for c, t in cs.items()]} for n, cs in cols.items()]
+        return {"tables": tables, "auto": rels, "state": state}
+
+
+_RANK = {"bronze": 0, "silver": 1, "gold": 2}
+
+
+def _docs_state() -> list[dict]:
+    """Every table with its description and column descriptions: the user's own (approved or draft) and those carried from the tables it is built from."""
+    with lock:
         st = MODELS.state()
         graph = model_graph(st)
-        names = [n for n in ctx.tables()]
-        cols = {n: _table_cols(n) for n in names}
+        cols = {n: _table_cols(n) for n in ctx.tables()}
         cols = {n: c for n, c in cols.items() if c}
         layer = {n: (st[n]["layer"] if n in st else schema_of(n)) for n in cols}
-        # a model and the table it is built from in a lower layer are the same data, not a relationship; models reading each other in one layer are
-        skip = {frozenset((m, d)) for m, ds in graph.items() for d in ds if layer.get(m) != layer.get(d)}
-        rels, info = erd.detect(ctx, cols, skip)
-        state = ERD.load()
-        fks = {(r["from"], r["fcol"]) for r in rels + state["rels"]}
-        tables = [{"id": n, "layer": st[n]["layer"] if n in st else schema_of(n), "kind": "model" if n in st else "source", "rows": info[n]["rows"],
-                   "columns": [{"name": c, "type": t, "pk": c in info[n]["pk"], "fk": (n, c) in fks} for c, t in cs.items()]} for n, cs in cols.items()]
-        return {"tables": tables, "auto": rels, "state": state}
+        own = DOCS.load()
+        got = docs.inherit(own, cols, _lineage_fn(st, graph), {n: _RANK.get(layer[n], 0) for n in cols})
+    out = []
+    for n, cs in cols.items():
+        t = own.get(n) or {"desc": None, "cols": {}}
+        columns = []
+        for c, typ in cs.items():
+            e, inh = t["cols"].get(c), got.get((n, c))
+            if e:
+                status, text, frm = e["status"], e["text"], ""
+            elif inh:
+                status, text, frm = "inherited", inh[0], inh[1]
+            else:
+                status, text, frm = "none", "", ""
+            columns.append({"name": c, "type": typ, "text": text, "status": status, "from": frm, "src": (e or {}).get("src", ""),
+                            "inh": {"text": inh[0], "from": inh[1]} if inh and e and e["status"] == "draft" else None})
+        out.append({"id": n, "layer": layer[n], "kind": "model" if n in st else "source", "desc": t["desc"], "columns": columns})
+    return sorted(out, key=lambda x: (_RANK.get(x["layer"], 0), x["id"]))
+
+
+def _docs_approved() -> dict[str, dict]:
+    """{table: {"desc": text | None, "cols": {column: text}}}: approved text only, carried descriptions included."""
+    out = {}
+    for t in _docs_state():
+        cols = {c["name"]: c["text"] for c in t["columns"] if c["status"] in ("approved", "inherited") and c["text"]}
+        desc = t["desc"]["text"] if t["desc"] and t["desc"]["status"] == "approved" else None
+        if cols or desc:
+            out[t["id"]] = {"desc": desc, "cols": cols}
+    return out
+
+
+def docs_text(question: str = "", only: set[str] | None = None) -> str:
+    """The approved data dictionary as text for the assistant, tables the question mentions first."""
+    try:
+        d = _docs_approved()
+    except Exception:
+        return ""
+    names = [n for n in d if only is None or n in only]
+    q = question.lower()
+    mentioned = lambda n: n.lower() in q or any(c.lower() in q for c in d[n]["cols"])
+    out = docs.prompt_block(d, sorted(names, key=lambda n: (not mentioned(n), n)))
+    sem = SEM.load()
+    with lock:
+        live = set(ctx.tables())
+    block = semantic.prompt_block([m for m in sem["measures"] if m["table"] in live and (only is None or m["table"] in only)],
+                                  {t: c for t, c in sem["names"].items() if t in live and (only is None or t in only)}, question)
+    return out + ("\n\n" if out and block else "") + block
+
+
+class DocSet(BaseModel):
+    table: str
+    column: str | None = None          # None: the table's own description
+    text: str = ""
+
+
+class DocApprove(BaseModel):
+    table: str
+    columns: list[str] | None = None
+    desc: bool = True
+
+
+class DocTable(BaseModel):
+    table: str
+
+
+class DocImport(BaseModel):
+    yaml: str
+    overwrite: bool = False
+
+
+@app.get("/api/docs")
+def docs_list():
+    tables = _docs_state()
+    cols = [c for t in tables for c in t["columns"]]
+    return {"tables": tables, "columns": len(cols), "documented": sum(1 for c in cols if c["status"] in ("approved", "inherited")), "drafts": sum(1 for c in cols if c["status"] == "draft")}
+
+
+@app.put("/api/docs/set")
+def docs_set(body: DocSet):
+    """Write a description by hand. Typing it is the approval; an empty text removes it."""
+    DOCS.set(body.table, body.column, body.text, "approved", "user")
+    return {"ok": True}
+
+
+@app.post("/api/docs/approve")
+def docs_approve(body: DocApprove):
+    return {"approved": DOCS.approve(body.table, body.columns, body.desc)}
+
+
+@app.post("/api/docs/import")
+def docs_import(body: DocImport):
+    """Descriptions from dbt YAML (models and sources). Only tables that are loaded are kept."""
+    try:
+        items = docs.parse_dbt(body.yaml)
+    except Exception as e:
+        raise HTTPException(400, f"Could not read the YAML: {e}")
+    with lock:
+        real = {n.lower(): n for n in ctx.tables()}
+        cols = {n: set(_table_cols(n)) for n in real.values()}
+    keep, skipped = {}, []
+    for t, v in items.items():
+        n = real.get(t.lower())
+        if not n:
+            skipped.append(t)
+            continue
+        low = {c.lower(): c for c in cols[n]}
+        good = {low[c.lower()]: x for c, x in v["cols"].items() if c.lower() in low}
+        skipped += [f"{t}.{c}" for c in v["cols"] if c.lower() not in low]
+        keep[n] = {"desc": v["desc"], "cols": good}
+    wrote, kept = DOCS.put_many(keep, body.overwrite, "approved", "dbt")
+    # Lakeside's own vocabulary (measures, business names), written by the export into meta: Gold tables only, and a measure must run
+    try:
+        sem = docs.parse_dbt_sem(body.yaml)
+    except Exception:
+        sem = {"measures": [], "names": {}}
+    layers = {t["id"]: t["layer"] for t in _docs_state()}
+    have = SEM.load()
+    mi = ni = 0
+    for m in sem["measures"]:
+        n = real.get(m["table"].lower())
+        if not n or layers.get(n) != "gold":
+            skipped.append(f'measure {m["name"]} ({m["table"]})')
+        elif any(x["table"] == n and x["id"] == semantic._mid(m["name"]) and x["status"] == "approved" for x in have["measures"]) and not body.overwrite:
+            kept += 1
+        elif _run_measure(n, m["expr"], m["filter"])["ok"]:
+            SEM.put_measure(n, m["name"], m["expr"], m["filter"], m["desc"], m["syn"], "approved", "dbt")
+            mi += 1
+        else:
+            skipped.append(f'measure {m["name"]} (does not run)')
+    for t, cs in sem["names"].items():
+        n = real.get(t.lower())
+        if not n or layers.get(n) != "gold":
+            skipped.append(f"names on {t}")
+            continue
+        low = {c.lower(): c for c in cols[n]}
+        for c, e in cs.items():
+            old = (have["names"].get(n) or {}).get(low.get(c.lower(), ""))
+            if c.lower() not in low:
+                skipped.append(f"{t}.{c}")
+            elif old and old["status"] == "approved" and not body.overwrite:
+                kept += 1
+            else:
+                SEM.set_name(n, low[c.lower()], e["label"], e["syn"], "approved", "dbt")
+                ni += 1
+    return {"written": wrote, "kept": kept, "skipped": skipped, "measures": mi, "names": ni}
+
+
+@app.get("/api/docs/dbt")
+def docs_dbt(layers: str = "bronze,silver,gold", with_keys: bool = True, format: str = "tests"):
+    """Approved descriptions as dbt YAML, merged with the keys from the ERD when with_keys."""
+    want = {x for x in layers.split(",") if x}
+    state = _docs_state()
+    kinds = {t["id"]: t["kind"] for t in state if t["layer"] in want}
+    approved = {t: v for t, v in _docs_approved().items() if t in kinds}
+    keys_text = erd_dbt(layers, "defined", format)["yaml"] if with_keys else ""
+    sem = SEM.load()
+    gold = {t for t, k in kinds.items() if k and next((x["layer"] for x in state if x["id"] == t), "") == "gold"}
+    sem = {"measures": [m for m in sem["measures"] if m["status"] == "approved" and m["table"] in gold],
+           "names": {t: {c: e for c, e in cs.items() if e["status"] == "approved"} for t, cs in sem["names"].items() if t in gold}}
+    text = docs.to_dbt(kinds, approved, keys_text, sem)
+    return {"yaml": text, "tables": len(approved), "columns": sum(len(v["cols"]) for v in approved.values()), "measures": len(sem["measures"]), "names": sum(len(c) for c in sem["names"].values())}
+
+
+# ---- Gold vocabulary: measures, business names and synonyms
+def _gold_table(name: str) -> dict:
+    t = {x["id"]: x for x in _docs_state()}.get(name)
+    if not t:
+        raise HTTPException(404, f"No table named {name}")
+    if t["layer"] != "gold":
+        raise HTTPException(400, "Measures and business names belong on Gold tables. Promote or build this table into Gold first.")
+    return t
+
+
+def _run_measure(table: str, expr: str, filt: str) -> dict:
+    """Run a measure over its table. Returns {"ok": True, "value": ..} or {"ok": False, "error": ..}."""
+    try:
+        sql = semantic.build_check_sql(table, expr, filt)
+        llm.check_read_only(sql)
+        with lock:
+            df = ctx.execute(sql).collect()
+    except HTTPException as e:
+        return {"ok": False, "error": str(e.detail)}
+    except Exception as e:
+        return {"ok": False, "error": re.sub(r"\s+", " ", str(e)).split(" Resolved plan")[0][:240]}
+    if df.height != 1 or df.width != 1:
+        return {"ok": False, "error": "A measure must be one aggregate that returns a single value, such as SUM(amount)"}
+    v = df.item()
+    if hasattr(v, "as_tuple"):          # Decimal
+        v = float(v)
+    return {"ok": True, "value": v if isinstance(v, (int, float, str, type(None))) else str(v)}
+
+
+class MeasureBody(BaseModel):
+    table: str
+    id: str | None = None
+    name: str
+    expr: str
+    filter: str = ""
+    desc: str = ""
+    syn: list[str] | str = []
+
+
+class MeasureCheck(BaseModel):
+    table: str
+    expr: str
+    filter: str = ""
+
+
+class NameBody(BaseModel):
+    table: str
+    column: str
+    label: str = ""
+    syn: list[str] | str = []
+
+
+class SemApprove(BaseModel):
+    table: str
+    measures: list[str] | None = None
+    names: bool = True
+
+
+@app.get("/api/semantic")
+def semantic_list():
+    d = SEM.load()
+    with lock:
+        live = set(ctx.tables())
+    return {"measures": [m for m in d["measures"] if m["table"] in live], "names": {t: c for t, c in d["names"].items() if t in live}}
+
+
+@app.post("/api/semantic/check")
+def semantic_check(body: MeasureCheck):
+    _gold_table(body.table)
+    return _run_measure(body.table, body.expr, body.filter)
+
+
+@app.put("/api/semantic/measure")
+def semantic_put(body: MeasureBody):
+    """Save a measure the user wrote. It is approved at once, but only if it runs."""
+    _gold_table(body.table)
+    if not body.name.strip() or not body.expr.strip():
+        raise HTTPException(400, "A measure needs a name and an expression")
+    r = _run_measure(body.table, body.expr, body.filter)
+    if not r["ok"]:
+        raise HTTPException(400, "The expression does not run: " + r["error"])
+    m = SEM.put_measure(body.table, body.name, body.expr, body.filter, body.desc, body.syn, "approved", "user", body.id)
+    return {"measure": m, "value": r["value"]}
+
+
+@app.delete("/api/semantic/measure/{table}/{mid}")
+def semantic_delete(table: str, mid: str):
+    SEM.delete_measure(table, mid)
+    return {"ok": True}
+
+
+@app.put("/api/semantic/name")
+def semantic_name(body: NameBody):
+    t = _gold_table(body.table)
+    if body.column not in {c["name"] for c in t["columns"]}:
+        raise HTTPException(404, f"No column {body.column} in {body.table}")
+    SEM.set_name(body.table, body.column, body.label, body.syn, "approved", "user")
+    return {"ok": True}
+
+
+@app.post("/api/semantic/approve")
+def semantic_approve(body: SemApprove):
+    """Approve drafts. A measure that no longer runs stays a draft and is reported."""
+    _gold_table(body.table)
+    bad = []
+    ok_ids = []
+    for m in SEM.load()["measures"]:
+        if m["table"] == body.table and m["status"] == "draft" and (body.measures is None or m["id"] in body.measures):
+            r = _run_measure(m["table"], m["expr"], m["filter"])
+            (ok_ids if r["ok"] else bad).append(m["id"] if r["ok"] else f'{m["name"]}: {r["error"]}')
+    n = SEM.approve_measures(body.table, ok_ids) if ok_ids else 0
+    k = SEM.approve_names(body.table) if body.names else 0
+    return {"measures": n, "names": k, "failed": bad}
+
+
+SEM_SYSTEM = """You propose the business vocabulary for one Gold table. A person reviews every item before it is used, so be accurate.
+Reply with ONE ```json block: {"measures": [{"name": "Revenue", "expr": "SUM(\"amount\")", "filter": "", "description": "one sentence", "synonyms": ["sales"]}], "columns": {"<column>": {"label": "Customer lifetime value", "synonyms": ["LTV"]}}} and nothing else.
+Rules:
+- A measure is ONE aggregate expression over this table only (SUM, COUNT, COUNT(DISTINCT ...), AVG, MIN, MAX, or a ratio of two of them). Quote column names with double quotes. Use only columns listed below.
+- Put a row restriction in "filter" (a WHERE condition on this table, empty when none) instead of inside the expression.
+- Propose 2 to 6 measures a business person would ask for. Do not repeat the measures already defined. Skip measures that need other tables.
+- "columns": give a plain business label and 0 to 3 synonyms only for columns whose name is technical or abbreviated. Leave out columns that are already clear."""
+
+
+@app.post("/api/semantic/draft")
+def semantic_draft(body: DocTable):
+    """Ask the model to propose measures and business names for one Gold table. Each measure is run first; those that fail are dropped. Results are drafts."""
+    t = _gold_table(body.table)
+    s = settings_store.load()
+    cols = [c["name"] for c in t["columns"]]
+    sem = SEM.load()
+    have = [m for m in sem["measures"] if m["table"] == body.table]
+    with lock:
+        st = MODELS.state()
+        sql = MODELS.read_sql(st[body.table]["layer"], body.table).strip() if body.table in st else ""
+    approved_docs = _docs_approved().get(body.table, {"desc": None, "cols": {}})
+    user = (f'TABLE "{body.table}"' + (f': {approved_docs["desc"]}' if approved_docs["desc"] else "") + "\n"
+            + (f"BUILT BY:\n```sql\n{sql[:2000]}\n```\n" if sql else "")
+            + f"COLUMNS\n{_digest(body.table, cols[:60])}\n"
+            + (("DESCRIPTIONS\n" + "\n".join(f'- "{c}": {x}' for c, x in approved_docs["cols"].items())[:2000] + "\n") if approved_docs["cols"] else "")
+            + (("MEASURES ALREADY DEFINED\n" + "\n".join(f'- {m["name"]}: {m["expr"]}' for m in have) + "\n") if have else "")
+            + (" /no_think" if s.get("no_think") else ""))
+    parts = []
+    for kind, piece in llm.chat_stream(s, [{"role": "system", "content": SEM_SYSTEM}, {"role": "user", "content": user}]):
+        if kind == "token":
+            parts.append(piece)
+    d = semantic.parse_draft(llm.strip_thinking("".join(parts)))
+    made, dropped = 0, []
+    taken = {(m["id"]) for m in have if m["status"] == "approved"}
+    for m in d["measures"]:
+        if semantic._mid(m["name"]) in taken:
+            continue
+        r = _run_measure(body.table, m["expr"], m["filter"])
+        if not r["ok"]:
+            dropped.append(m["name"])
+            continue
+        SEM.put_measure(body.table, m["name"], m["expr"], m["filter"], m["desc"], m["syn"], "draft", "ai")
+        made += 1
+    named = 0
+    for c, v in d["columns"].items():
+        e = (sem["names"].get(body.table) or {}).get(c)
+        if c in cols and not (e and e["status"] == "approved"):
+            SEM.set_name(body.table, c, v["label"], v["syn"], "draft", "ai")
+            named += 1
+    if not made and not named:
+        raise HTTPException(502, "The model did not return usable measures or names" + (f" ({len(dropped)} did not run)" if dropped else "") + ". Try again, or use a larger model.")
+    return {"measures": made, "names": named, "dropped": dropped}
+
+
+def _digest(table: str, names: list[str]) -> str:
+    """What the data shows about some columns of a table: type, empty share, distinct count, example values, range."""
+    with lock:
+        df = ctx.execute(f'SELECT * FROM "{table}" LIMIT 5000').collect()
+    out = []
+    for c in names:
+        if c not in df.columns:
+            continue
+        s_ = df[c]
+        vals = [str(v)[:40] for v in s_.drop_nulls().unique().head(6).to_list()]
+        bits = [f"type {s_.dtype}", f"{round(100 * s_.null_count() / max(df.height, 1))}% empty", f"{s_.n_unique()} distinct"]
+        if s_.dtype.is_numeric() or s_.dtype in (pl.Date, pl.Datetime):
+            try:
+                bits.append(f"range {s_.min()} to {s_.max()}")
+            except Exception:
+                pass
+        out.append(f'- "{c}": ' + ", ".join(bits) + (f"; examples: {vals}" if vals else ""))
+    return "\n".join(out)
+
+
+DRAFT_SYSTEM = """You write the data dictionary for a table. A person reviews every line before it is used, so be accurate and plain.
+Rules:
+- One short sentence per column (at most 20 words) saying what it holds in business terms. Mention units, formats or allowed values only when the examples show them.
+- Never invent facts the data does not support. You may read a clear abbreviation in the name (cst = customer, amt = amount, dt = date) and say "probably" when you are not certain. If the meaning is unclear, say what the column looks like, for example "Text code such as A12".
+- The table description says what one row represents and what the table is for. Do not mention the layer, the row count, the number of columns or the sample.
+- Describe only the columns listed under COLUMNS TO DESCRIBE, using their exact names.
+- Reply with ONE ```json block: {"description": "<one sentence about the table>", "columns": {"<column>": "<description>"}} and nothing else."""
+
+
+@app.post("/api/docs/draft")
+def docs_draft(body: DocTable):
+    """Ask the model to draft descriptions for the columns of one table that have none yet (and the table's own). The drafts wait for approval."""
+    s = settings_store.load()
+    state = {t["id"]: t for t in _docs_state()}
+    t = state.get(body.table)
+    if not t:
+        raise HTTPException(404, f"No table named {body.table}")
+    todo = [c["name"] for c in t["columns"] if c["status"] in ("none", "draft")]
+    need_desc = not (t["desc"] and t["desc"]["status"] == "approved")
+    if not todo and not need_desc:
+        return {"drafted": 0, "note": "Everything here is already described."}
+    with lock:
+        st = MODELS.state()
+        sql = MODELS.read_sql(st[body.table]["layer"], body.table).strip() if body.table in st else ""
+        rows = ctx.execute(f'SELECT COUNT(*) AS n FROM "{body.table}"').collect().item()
+    known = "\n".join(f'- "{c["name"]}": {c["text"]}' for c in t["columns"] if c["status"] in ("approved", "inherited") and c["text"])[:2500]
+    drafted, desc_done = 0, False
+    for i in range(0, max(len(todo), 1), 30):
+        batch = todo[i:i + 30]
+        user = (f'TABLE "{body.table}" ({t["layer"]} layer, {t["kind"]}, {rows:,} rows)\n'
+                + (f"IT IS BUILT BY THIS QUERY:\n```sql\n{sql[:2500]}\n```\n" if sql else "")
+                + (f"ALREADY DOCUMENTED COLUMNS (for context):\n{known}\n" if known else "")
+                + f"\nCOLUMNS TO DESCRIBE\n{_digest(body.table, batch) if batch else '(none: only describe the table)'}\n"
+                + ("" if not desc_done and need_desc else "\nLeave the table description empty.\n") + (" /no_think" if s.get("no_think") else ""))
+        parts = []
+        for kind, piece in llm.chat_stream(s, [{"role": "system", "content": DRAFT_SYSTEM}, {"role": "user", "content": user}]):
+            if kind == "token":
+                parts.append(piece)
+        d = docs.parse_draft(llm.strip_thinking("".join(parts)))
+        if not d:
+            continue
+        for c, text in d["columns"].items():
+            if c in batch:
+                DOCS.set(body.table, c, text, "draft", "ai")
+                drafted += 1
+        if need_desc and not desc_done and d["description"]:
+            DOCS.set(body.table, None, d["description"], "draft", "ai")
+            desc_done = True
+            drafted += 1
+    if not drafted:
+        raise HTTPException(502, "The model did not return usable descriptions. Try again, or use a larger model.")
+    return {"drafted": drafted}
+
+
+def examples_text(question: str) -> str:
+    """Saved question and SQL pairs like this question, for the assistant's prompt."""
+    try:
+        with lock:
+            known = {n.lower() for n in ctx.tables()}
+        picks = EXAMPLES.pick(question, known)
+    except Exception:
+        return ""
+    if not picks:
+        return ""
+    return ("EXAMPLES THE USER CONFIRMED WERE RIGHT (for similar questions; reuse their joins and approach where they fit this question)\n"
+            + "\n\n".join(f'Question: {e["question"]}\n```sql\n{e["sql"][:1500]}\n```' for e in picks))
+
+
+class JoinsBody(BaseModel):
+    sqls: list[str] = []
+
+
+@app.post("/api/ask/joins")
+def ask_joins(body: JoinsBody):
+    """The joins in an answer's SQL, each marked: in the ERD as you defined it, in the ERD as a guess, or not in the ERD."""
+    with lock:
+        st, cols, layer, state, rels, info = _erd_compute()
+    real = {n.lower(): n for n in cols}
+    known, hidden = {}, set(state["hidden"])
+    for r in rels + state["rels"]:
+        k = erd.key(r)
+        if r.get("auto") is not False and k in hidden:
+            continue
+        pair = frozenset(((r["from"].lower(), r["fcol"].lower()), (r["to"].lower(), r["tcol"].lower())))
+        mine = r.get("auto") is False
+        if pair not in known or (mine and known[pair]["status"] != "defined"):
+            known[pair] = {"key": k, "status": "defined" if mine else "guessed", "inherited": r.get("inherited") or ""}
+    out, seen = [], set()
+    for sql in body.sqls[-6:]:
+        for a, ac, b, bc in trust.joins_in(sql):
+            ta, tb = real.get(a.lower()), real.get(b.lower())
+            if not ta or not tb:
+                continue
+            pair = frozenset(((ta.lower(), ac.lower()), (tb.lower(), bc.lower())))
+            if pair in seen:
+                continue
+            seen.add(pair)
+            m = known.get(pair)
+            out.append({"from": ta, "fcol": ac, "to": tb, "tcol": bc, "status": m["status"] if m else "none", "key": m["key"] if m else None, "inherited": m["inherited"] if m else "",
+                        "layers": sorted({layer[ta], layer[tb]})})
+    return {"joins": out}
+
+
+class ExampleBody(BaseModel):
+    question: str
+    sql: str
+
+
+@app.get("/api/examples")
+def examples_list():
+    return {"examples": EXAMPLES.load()}
+
+
+@app.post("/api/examples")
+def examples_add(body: ExampleBody):
+    """Remember a question and the SQL that answered it, because the user said it was right."""
+    if not body.question.strip() or not body.sql.strip():
+        raise HTTPException(400, "Nothing to save.")
+    llm.check_read_only(body.sql)
+    return EXAMPLES.add(body.question, body.sql)
+
+
+@app.delete("/api/examples/{eid}")
+def examples_delete(eid: str):
+    if not EXAMPLES.delete(eid):
+        raise HTTPException(404, "No such example.")
+    return {"ok": True}
+
+
+@app.get("/api/erd/check")
+def erd_check():
+    """Test every relationship in the diagram, and every key the user set, against the data."""
+    with lock:
+        st, cols, layer, state, rels, info = _erd_compute()
+        hidden, seen, todo = set(state["hidden"]), set(), []
+        for r in rels + state["rels"]:
+            k = erd.key(r)
+            if k in seen or (r.get("auto") is not False and k in hidden) or r["from"] not in cols or r["to"] not in cols:
+                continue
+            seen.add(k)
+            todo.append(r)
+        checks = [erd.check_relationship(ctx, r) for r in todo[:60]]
+        pks: dict[str, list[str]] = {}
+        for k in erd.norm_keys(state["keys"] + state["inherited"], cols):
+            if k["type"] == "primary":
+                pks.setdefault(k["table"], []).append(k["col"])
+        keys = [erd.check_primary_key(ctx, n, cs) for n, cs in pks.items()]
+    return {"relationships": checks, "primary_keys": keys}
+
+
+@app.get("/api/erd/dbt")
+def erd_dbt(layers: str = "bronze,silver,gold", scope: str = "defined", format: str = "tests"):
+    """The keys as dbt YAML. scope: "defined" is the keys you set (and the ones carried to models) plus relationships you added;
+    "all" adds the relationships and primary keys the app guessed. Limited to tables in `layers`."""
+    want = {x for x in layers.split(",") if x}
+    with lock:
+        st, cols, layer, state, rels, info = _erd_compute()
+        names = {n for n in cols if layer[n] in want}
+        hidden, seen, use = set(state["hidden"]), set(), []
+        for r in rels + state["rels"]:
+            k = erd.key(r)
+            if k in seen or (r.get("auto") is not False and k in hidden) or r["from"] not in names or r["to"] not in names:
+                continue
+            seen.add(k)
+            if scope == "all" or r.get("auto") is False:
+                use.append(r)
+        ukeys = erd.norm_keys(state["keys"] + state["inherited"], cols)
+        pks: dict[str, list[str]] = {}
+        for k in ukeys:
+            if k["type"] == "primary" and k["table"] in names:
+                pks.setdefault(k["table"], []).append(k["col"])
+        if scope == "all":
+            for n in names:
+                if n not in pks and info[n]["pk"]:
+                    pks[n] = list(info[n]["pk"])
+        ents = {(k["table"], k["col"]): k["entity"] for k in ukeys if k["entity"]}
+        kinds = {n: ("model" if n in st else "source") for n in names}
+    text = erd.to_dbt(kinds, use, pks, ents, format if format in ("tests", "semantic", "both") else "tests")
+    return {"yaml": text, "relationships": len(use), "primary_keys": sum(len(v) for v in pks.values())}
 
 
 class ErdState(BaseModel):
     pos: dict = Field(default_factory=dict)
     rels: list = Field(default_factory=list)
     hidden: list = Field(default_factory=list)
+    keys: list | None = None           # None: leave the keys as they are
+
+
+class ErdKeys(BaseModel):
+    keys: list = Field(default_factory=list)
+
+
+class ErdKeysImport(BaseModel):
+    yaml: str
+    replace: bool = False
+
+
+@app.put("/api/erd/keys")
+def erd_keys_save(body: ErdKeys):
+    """The primary and foreign keys the user defined. They win over the relationships guessed from column names."""
+    return {"keys": ERD.save({**ERD.load(), "keys": body.keys})["keys"]}
+
+
+@app.post("/api/erd/keys/import")
+def erd_keys_import(body: ErdKeysImport):
+    """Read keys from dbt YAML (column entity types, unique + not_null, relationships tests) and add them to the ones already defined."""
+    try:
+        new = erd.parse_dbt(body.yaml)
+    except Exception as e:
+        raise HTTPException(400, f"Could not read the YAML: {e}")
+    with lock:
+        cols = {n: _table_cols(n) for n in ctx.tables()}
+    cols = {n: c for n, c in cols.items() if c}
+    ok = erd.norm_keys(new, cols)
+    known = {(k["table"].lower(), k["col"].lower(), k["type"]) for k in ok}
+    skipped = sorted({f'{k["table"]}.{k["col"]}' for k in new if (k["table"].lower(), k["col"].lower(), k["type"]) not in known})
+    have = [] if body.replace else erd.clean_keys(ERD.load()["keys"])
+    keep = [k for k in have if not any(k["table"].lower() == o["table"].lower() and k["col"].lower() == o["col"].lower() and k["type"] == o["type"] for o in ok)]
+    saved = ERD.save({**ERD.load(), "keys": keep + ok})["keys"]
+    return {"keys": saved, "added": len(ok), "skipped": skipped}
 
 
 @app.put("/api/erd")
@@ -500,6 +1153,14 @@ def lineage_graph():
     return {"nodes": list(nodes.values()), "edges": edges}
 
 
+def _model_lineage(name: str, st: dict, graph: dict) -> dict:
+    """Column lineage of one model: {column: [{model, column, transformation}]}. Callers hold the lock."""
+    sql = MODELS.read_sql(st[name]["layer"], name)
+    schema = {d: list(_table_cols(d)) for d in graph.get(name, [])}
+    outs = list(ctx.execute(sql).collect_schema())
+    return lineage.trace(engine.Layers.qualify(sql), outs, schema)
+
+
 @app.get("/api/lineage/columns")
 def lineage_columns():
     """Column lineage of every model: {model: {column: [{model, column, transformation}]}}."""
@@ -507,12 +1168,9 @@ def lineage_columns():
         st = MODELS.state()
         graph = model_graph(st)
         out: dict[str, dict] = {}
-        for name, m in st.items():
-            sql = MODELS.read_sql(m["layer"], name)
+        for name in st:
             try:
-                schema = {d: list(_table_cols(d)) for d in graph.get(name, [])}
-                outs = list(ctx.execute(sql).collect_schema())
-                out[name] = lineage.trace(engine.Layers.qualify(sql), outs, schema)
+                out[name] = _model_lineage(name, st, graph)
             except Exception as e:
                 out[name] = {}
                 print(f"lineage skipped for {name}: {e}")
@@ -1061,6 +1719,22 @@ def run_query(body: QueryBody):
 
 # --------------------------------------------------------------------------- local model: settings and Ask
 
+def _app_version() -> str:
+    """The release version: the desktop app hands it over (its package version, which names the installers); from source it is read from desktop/package.json."""
+    v = os.environ.get("LAKESIDE_VERSION", "").strip()
+    if not v:
+        try:
+            v = json.loads((Path(__file__).parent / "desktop" / "package.json").read_text(encoding="utf-8")).get("version", "")
+        except Exception:
+            v = ""
+    return v or "dev"
+
+
+@app.get("/api/version")
+def version():
+    return {"version": _app_version(), "desktop": bool(os.environ.get("LAKESIDE_VERSION"))}
+
+
 @app.get("/api/settings")
 def get_settings():
     return {"settings": settings_store.public(), "providers": llm.PROVIDERS, "engine_active": ENGINE}
@@ -1110,7 +1784,8 @@ def ask_events(body: AskBody):
                                'Ask for specifics (e.g. "top 10 cities by count") to have the model write a query.'}
                 return
             schema = llm.schema_text(ctx, s["sample_rows"])
-        messages = llm.build_messages(s, schema, body.question, body.previous_sql)
+        rel, ex, dd = relations_text(), examples_text(body.question), docs_text(body.question)
+        messages = llm.build_messages(s, schema + ("\n\n" + dd if dd else "") + ("\n\n" + rel if rel else "") + ("\n\n" + ex if ex else ""), body.question, body.previous_sql)
         sql, text, error = None, "", None
         for attempt in range(3):  # up to two automatic repair rounds
             if attempt == 0:
@@ -1443,7 +2118,11 @@ def dash_events(table: str | None, request: str, s: dict, glossary: str, source:
             yield {"type": "error", "message": f"There are no {source} tables yet. Pick another source, or build some first." if source in ("bronze", "silver", "gold") else "Add a table first, then I can build a dashboard from it."}
             return
         schema = llm.schema_text(ctx, s["sample_rows"], set(names))
-        hints = dash.join_hints(ctx, names) if len(names) > 1 else ""
+        rel = relations_text(set(names)) if len(names) > 1 else ""
+        hints = dash.join_hints(ctx, names, bool(rel)) if len(names) > 1 else ""     # with keys defined, the guessed joins stay out: only the date-table hints remain
+        hints = (rel + ("\n\n" + hints if hints else "")) if rel else hints
+        dd = docs_text(request, set(names))
+        hints = (dd + ("\n\n" + hints if hints else "")) if dd else hints
         if table not in names:        # the table the automatic charts fall back to: the biggest one in scope
             sizes = {}
             for n in names:
@@ -1607,6 +2286,15 @@ def chat_events(body: ChatBody):
         with lock:
             schema = llm.schema_text(ctx, s["sample_rows"])
             tables = list(ctx.tables())
+        dd = docs_text(question)
+        if dd:
+            schema += "\n\n" + dd
+        rel = relations_text()
+        if rel:
+            schema += "\n\n" + rel
+        ex = examples_text(question)
+        if ex:
+            schema += "\n\n" + ex
         glossary = llm.glossary_block(s)
         extras = [question, s.get("glossary", "")] + [t.a for t in body.history[-6:]]
         eda_table = llm.eda_target(question, tables)

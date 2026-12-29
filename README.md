@@ -31,13 +31,40 @@ computer, so your data never has to leave it. You can also download the source c
 
 Add CSV, TSV, Parquet, JSON, NDJSON and Excel files and query them with SQL.
 Files are read where they are or dropped in, and Excel workbooks become one
-table per sheet. The editor has autocomplete, formatting and light and dark
-themes. Run the whole editor, or highlight one statement and run just that.
+table per sheet. Choose DuckDB or the Polars SQL engine in Settings.
+
+The editor is built for real work:
+
+- **Syntax highlighting and line numbers**, with autocomplete, one-click
+  formatting, and light and dark themes.
+- **Run the statement you are in.** With several queries in one script,
+  **Ctrl+Enter** runs just the one under the cursor (split on semicolons).
+  Select text to run only that.
+- **Comment lines** with **Shift+/** on a selection, or **Ctrl/Cmd+/** anywhere.
+- **Tab and Shift+Tab** indent or outdent every selected line, and Enter keeps
+  the indent.
+- **Auto-closing brackets and quotes**, with the matching bracket highlighted.
+- **Find and replace** with **Ctrl+F** and **Ctrl+H**, with match counts.
+- **A warning for a missing comma.** `SELECT name id` is read as
+  `name AS id`, so Lakeside flags it when both words are real columns and offers
+  to add the comma.
+
 Results come with row numbers, resizable columns, column profiles, charts and
-export. Choose DuckDB or the Polars SQL engine in Settings.
+export.
 
 <p align="center">
-  <img src="assets/features/sql.jpg" alt="Lakeside SQL editor with autocomplete and a result table" width="820">
+  <img src="assets/features/sql.jpg" alt="Lakeside SQL editor with syntax highlighting, line numbers, and the statement under the cursor run on its own" width="820">
+</p>
+
+### Fix errors with the assistant
+
+When a query fails, the error is underlined in the editor with the message on
+hover, and the full text appears once in the Results area. Click **Fix with
+assistant** and the model gets the failed query and its error, then rewrites just
+that statement and runs it. Nothing runs until you click.
+
+<p align="center">
+  <img src="assets/features/fix.jpg" alt="A failed query underlined in the editor, with the error and a Fix with assistant button in the results" width="820">
 </p>
 
 ## Analyze with an AI assistant
@@ -49,12 +76,17 @@ anything it cannot trace is flagged. Add business definitions in a glossary,
 follow up with suggested questions, or ask for a full exploratory analysis of a
 table. Conversations are saved and can be reopened.
 
+You can check an answer before you trust it. **Joins used** shows each join the
+query made, and a chip opens the relationship on the ERD. **Was this answer
+right?** lets you save a good question and its SQL as an example, and the
+assistant learns from your saved examples (open them with **★ Examples**).
+
 Bring your own model: LM Studio, Ollama, a llama.cpp server, or any
 OpenAI-compatible endpoint. Only table schemas and a few sample rows are sent,
 and the app warns when the endpoint is not a local address.
 
 <p align="center">
-  <img src="assets/features/ask.jpg" alt="Lakeside Ask tab: a plain-English question, the generated SQL and the result" width="820">
+  <img src="assets/features/ask.jpg" alt="Lakeside Ask tab: a plain-English answer with a chart, the joins used, and a was-this-right check" width="820">
 </p>
 
 ## Build dashboards
@@ -83,13 +115,44 @@ reads has changed.
 
 - **Lineage** shows how tables and columns feed each other, with the SQL, tests
   and an export.
-- **ERD** draws relationships with matching columns, you can edit. It has a
-  star layout, zoom, and DBML export.
+- **ERD** draws relationships and lets you mark **primary and foreign keys**
+  yourself, or import them from dbt YAML. Your keys win over guessed
+  relationships, carry across the layers, and can be checked and exported as
+  dbt YAML or DBML. It has a star layout and zoom.
 - **Executions** logs every model run with its status, rows, time and error.
 
 <p align="center">
-  <img src="assets/features/erd.jpg" alt="Lakeside lineage graph by layer with the star-layout ERD overlapping it" width="820">
+  <img src="assets/features/erd.jpg" alt="Lakeside lineage graph by layer with the star-layout ERD, showing primary and foreign keys, overlapping it" width="820">
 </p>
+
+## Document your data
+
+The Docs tab is where you describe your tables and columns once, in dbt style.
+Ask the assistant to draft the descriptions, then review, edit and approve them.
+Descriptions you approve on a Bronze column carry down to the Silver and Gold
+columns built from it, so cryptic names such as `cust_nm` are explained
+everywhere. Import them from dbt YAML or export them, with your keys.
+
+<p align="center">
+  <img src="assets/features/docs.jpg" alt="Lakeside Docs tab: column descriptions, approved or carried down from the layer below" width="820">
+</p>
+
+On a Gold model you can go further and define the language of the business:
+
+- **Measures** are named calculations such as *Revenue* or *Average order
+  value*. Each one is test-run before it is saved, and the assistant can suggest
+  measures for you to review.
+- **Business names and synonyms** map the words people use ("sales",
+  "turnover") to the right column or measure.
+
+<p align="center">
+  <img src="assets/features/measures.jpg" alt="Lakeside Docs tab on a Gold model with measures such as Revenue and Average order value, and business names" width="820">
+</p>
+
+The assistant reads everything you have approved: descriptions, keys and
+relationships you defined, measures and synonyms. It uses your definition of
+"revenue" exactly as written, instead of guessing. Drafts are never used until
+you approve them.
 
 ## Private by design
 
@@ -154,6 +217,7 @@ release with them attached.
 | `llm.py`, `verify.py` | Model client, prompts, and the number checker |
 | `dash.py`, `charts.py`, `eda.py` | Dashboards, chart data, exploratory analysis |
 | `models.py`, `lineage.py`, `erd.py`, `execlog.py` | Models, lineage, ERD, run log |
+| `docs.py`, `semantic.py`, `trust.py` | Descriptions, measures and business names, saved examples and join checks |
 | `static/` | The web interface |
 | `desktop/` | Electron shell and PyInstaller recipe |
 | `docs/reference.md` | Full reference for every feature and setting |

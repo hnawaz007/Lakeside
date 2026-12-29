@@ -6,3 +6,4 @@ desktop/node_modules/
 desktop/backend-build/
 desktop/backend-dist/
 dist-installer/
+dist-preview/

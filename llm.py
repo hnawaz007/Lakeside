@@ -228,6 +228,8 @@ Reply with ONE read-only query in a single ```sql fenced block, followed by one 
 
 Rules:
 - Use only the tables and columns listed under SCHEMA, spelled exactly as listed. Put identifiers in double quotes.
+- When RELATIONSHIPS defined by the user are listed, join those tables on exactly those columns. For any other pair of tables, work out the join yourself from the column names and sample values.
+- When a DATA DICTIONARY is given, it is the user's own description of what tables and columns mean. Trust it over guesses from column names.
 - Only SELECT (optionally with WITH ... CTEs). Never create, drop, insert or update anything. Do not use file-reading functions such as read_csv.
 - Polars SQL supports JOIN, GROUP BY, HAVING, ORDER BY, LIMIT, CTEs, CASE, COALESCE, window functions (OVER), CAST, EXTRACT / DATE_PART, STRFTIME, string functions (LOWER, UPPER, SUBSTR, STRPOS, LIKE, REGEXP_LIKE) and the usual aggregates. It does NOT support QUALIFY, PIVOT/UNPIVOT or DuckDB-only functions. Use LIMIT for open-ended listings.
 - Keep the query simple and short. Prefer one SELECT over several chained CTEs; a CTE may only use columns that the previous step actually selected or aliased. Do not write queries with dozens of output columns.
@@ -335,6 +337,8 @@ How to work:
 
 SQL rules:
 - Use only the tables and columns listed under SCHEMA, spelled exactly as listed, identifiers in double quotes.
+- When RELATIONSHIPS defined by the user are listed, join those tables on exactly those columns. For any other pair of tables, work out the join yourself from the column names and sample values.
+- When a DATA DICTIONARY is given, it is the user's own description of what tables and columns mean. Trust it over guesses from column names.
 - Only SELECT (optionally WITH ... CTEs). Never create, drop, insert or update. No file-reading functions such as read_csv.
 - Polars SQL supports JOIN, GROUP BY, HAVING, ORDER BY, LIMIT, CTEs, CASE, COALESCE, window functions (OVER), CAST, EXTRACT / DATE_PART, STRFTIME, string functions (LOWER, UPPER, SUBSTR, STRPOS, LIKE, REGEXP_LIKE) and the usual aggregates. It does NOT support QUALIFY, PIVOT/UNPIVOT or DuckDB-only functions. Use LIMIT on open-ended listings.
 - Keep queries simple and short; prefer one SELECT over many chained CTEs.

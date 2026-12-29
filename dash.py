@@ -382,7 +382,7 @@ Rules:
 _KEYISH = re.compile(r"(^|_)(id|key|sku|uuid|code)$", re.I)
 
 
-def join_hints(ctx, names: list[str]) -> str:
+def join_hints(ctx, names: list[str], dates_only: bool = False) -> str:
     """Join keys between the given tables, found by shared key-like column names, with which side is the 'one' (unique) side;
     plus a date-table hint. The model is told to join only on these."""
     cols: dict[str, dict[str, str]] = {}
@@ -394,7 +394,7 @@ def join_hints(ctx, names: list[str]) -> str:
     keys: dict[str, list[str]] = {}
     for n, cs in cols.items():
         for c in cs:
-            if _KEYISH.search(c):
+            if not dates_only and _KEYISH.search(c):        # dates_only: the ERD relationships already say how the tables join
                 keys.setdefault(c, []).append(n)
     lines, checked = [], 0
     for c, ts in keys.items():
@@ -427,7 +427,7 @@ def join_hints(ctx, names: list[str]) -> str:
                 for c, t in ocs.items():
                     if re.search(r"date|datetime", t, re.I) and not _KEYISH.search(c):
                         lines.append(f'"{d}"."{dcol}" = CAST("{n}"."{c}" AS DATE)   (calendar attributes such as month and weekday for "{n}")')
-    return ("JOIN HINTS (join only on these)\n" + "\n".join(lines[:40])) if lines else ""
+    return (("DATE TABLE HINTS" if dates_only else "JOIN HINTS (join only on these)") + "\n" + "\n".join(lines[:40])) if lines else ""
 
 
 def parse_tiles(text: str) -> list[dict]:
